@@ -78,13 +78,23 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
         }
 }
 
-void renderTextBox(TextBox *d, const char *text[], Font font){
-    if (!d->isActive) return;
+void updateTextBox(TextBox *tb) { // logic for advancing through text in a dialogue box
+    if (IsKeyPressed(KEY_E)) {
+        tb->i++;
+        if (tb->i >= tb->textCount){ // closes the text box when the player has reached the end of the text
+            tb->i = 0;
+            tb->isActive = false;
+        }
+    }
+}
+
+void renderTextBox(TextBox *tb, const char *text[], Font font){ // renders the text box to the screen while keeping track of variables changed from updateTextBox
+    if (!tb->isActive) return;
 
     // Draw box across the bottom 40 pixels of the 256x144 game screen
     DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
     DrawRectangleLines(4, 100, 248, 40, WHITE);
-    DrawTextEx(font, text[d->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
+    DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
 }
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {

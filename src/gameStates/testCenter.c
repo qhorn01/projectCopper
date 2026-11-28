@@ -60,11 +60,18 @@ Character npc2 = {
     .hitboxSize = { 10.0f, 6.0f }
 };
 
+const char *npc1Text[] = {
+    "Hello, I am really happy to see you\ntoday!", 
+    "This is the test center level, only\nmeant for the developers to tinker", 
+    "around in. I wish you the best with\ndevelopment"
+};
+
 TextBox npc1TextBox = {
     .i = 0,
+    .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
     .isActive = false
 };
-const char *npc1Text[] = {"Hello world!", "I am really happy", "to see you today"};
+// const int npc1TextCount = sizeof(npc1Text) / sizeof(npc1Text[0]) - 1; // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
 
 // List of all active characters in this level for character-to-character collision
 Character *testCenterCharacters[] = { &player, &npc1, &npc2 }; // stores pointers to all characters in the level for collision detection
@@ -154,14 +161,18 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
     // Logic for openting npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
         (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
-        
+        // allows player to open the text box when in range and pressing E, and allows player to advance through text by pressing E again
         if (IsKeyPressed(KEY_E) && !npc1TextBox.isActive) {
+            
             npc1TextBox.isActive = true;
-        } 
-        else if (IsKeyPressed(KEY_E) && npc1TextBox.isActive) {
-            npc1TextBox.isActive = false;
+        
+        } else if (npc1TextBox.isActive) { // allows player to advance through text by pressing E again
+            
+            updateTextBox(&npc1TextBox);
         }
+        // Logic for closing text box when it is active and player presses Escape
     } else {
+        npc1TextBox.i = 0;
         npc1TextBox.isActive = false;
     }
 }

@@ -34,6 +34,7 @@ typedef struct {
 
 typedef struct {
     int i; // index of the dialogue line currently being displayed
+    const int textCount; // total number of lines in the dialogue
     bool isActive; // whether the dialogue box is currently active and should be rendered
 } TextBox; // dialogue box that displays text on the screen
 
@@ -41,7 +42,10 @@ void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float
 void renderCharacter(Character *Character, Texture2D spriteSheet);
 void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
-void renderTextBox(TextBox *d, const char *text[], Font font);                    
+
+void updateTextBox(TextBox *tb);
+void renderTextBox(TextBox *tb, const char *text[], Font font);
+
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 
 bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
