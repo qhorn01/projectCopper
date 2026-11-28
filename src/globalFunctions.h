@@ -19,6 +19,9 @@ typedef struct {
     int width; // width of Character
     int height; // height of Character
     int health; // health of Character
+    
+    int dirX; // direction of Character's movement in x-axis (-1, 0, 1)
+    int dirY; // direction of Character's movement in y-axis (-1, 0, 1)
     int moveFrameCount; // number of frames for Character's movement animation
     int moveFrameCurrent; // current frame of Character's movement animation
     float speed; // speed of Character
@@ -29,14 +32,23 @@ typedef struct {
     Vector2 hitboxSize;   // x = 10.0f (width), y = 6.0f (height)
 } Character; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
 
+typedef struct {
+    int i; // index of the dialogue line currently being displayed
+    bool isActive; // whether the dialogue box is currently active and should be rendered
+} TextBox; // dialogue box that displays text on the screen
+
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 void renderCharacter(Character *Character, Texture2D spriteSheet);
+void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
+                          Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
+void renderTextBox(TextBox *d, const char *text[], Font font);                    
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 
 bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
 Rectangle getCharacterHitbox(Character *character);
 bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *characters[], int characterCount);
-void moveCharacter(Character *character, int dirX, int dirY, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
+
+void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
 void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
 
 #endif

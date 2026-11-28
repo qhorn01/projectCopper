@@ -54,6 +54,39 @@ void renderCharacter(Character *character, Texture2D spriteSheet){ // renders Ch
                         WHITE);
 }
 
+void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
+                          Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
+    // This function is a placeholder for rendering characters in a specific order based on their Y position.
+    // The actual implementation would depend on the specific game logic and character management.
+    if (character->position.y < player->position.y &&
+            CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
+                                            player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
+            (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
+                         character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })) {
+            
+            renderCharacter(character, characterSpriteSheet);
+            renderCharacter(player, playerSpriteSheet);
+            
+        } else if (character->position.y > player->position.y &&
+            CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
+                                            player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
+            (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
+                         character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })){
+            
+            renderCharacter(player, playerSpriteSheet);
+            renderCharacter(character, characterSpriteSheet);
+        }
+}
+
+void renderTextBox(TextBox *d, const char *text[], Font font){
+    if (!d->isActive) return;
+
+    // Draw box across the bottom 40 pixels of the 256x144 game screen
+    DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
+    DrawRectangleLines(4, 100, 248, 40, WHITE);
+    DrawTextEx(font, text[d->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
+}
+
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
     // Center the camera on the middle of the character sprite
     float targetX = target->position.x + (target->width * 0.5f);
@@ -92,10 +125,10 @@ bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth,
     if (map == NULL || solidTiles == NULL || solidTileCount <= 0) return false;
 
     // Convert hitbox edges into tile grid coordinates (subtract small epsilon on right/bottom edges)
-    int leftTile   = (int)floorf(hitbox.x / tileWidth);
-    int rightTile  = (int)floorf((hitbox.x + hitbox.width - 0.01f) / tileWidth);
-    int topTile    = (int)floorf(hitbox.y / tileHeight);
-    int bottomTile = (int)floorf((hitbox.y + hitbox.height - 0.01f) / tileHeight);
+    int leftTile   = (int)floorf(hitbox.x / tileWidth); // Left edge of hitbox determined by dividing hitbox.x by tileWidth and flooring the result to get the tile index because the hitbox may not be perfectly aligned with the tile grid
+    int rightTile  = (int)floorf((hitbox.x + hitbox.width - 0.01f) / tileWidth); // Right edge of hitbox determined by dividing hitbox.x + hitbox.width by tileWidth and flooring the result to get the tile index because the hitbox may not be perfectly aligned with the tile grid
+    int topTile    = (int)floorf(hitbox.y / tileHeight); // Top edge of hitbox determined by dividing hitbox.y by tileHeight and flooring the result to get the tile index because the hitbox may not be perfectly aligned with the tile grid
+    int bottomTile = (int)floorf((hitbox.y + hitbox.height - 0.01f) / tileHeight); // Bottom edge of hitbox determined by dividing hitbox.y + hitbox.height by tileHeight and flooring the result to get the tile index because the hitbox may not be perfectly aligned with the tile grid
 
     // Treat out-of-bounds map edges as solid
     if (leftTile < 0 || rightTile >= mapWidth || topTile < 0 || bottomTile >= mapHeight) {
@@ -145,14 +178,14 @@ bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *chara
     return false;
 }
 
-void moveCharacter(Character *character, int dirX, int dirY, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount) {
+void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount) {
     float dt = GetFrameTime();
 
-    if (dirX != 0 || dirY != 0) {
+    if (character->dirX != 0 || character->dirY != 0) {
         // Normalize diagonal movement so diagonal speed matches cardinal speed
-        float len = sqrtf((float)(dirX * dirX + dirY * dirY));
-        float velX = (dirX / len) * character->speed * dt;
-        float velY = (dirY / len) * character->speed * dt;
+        float len = sqrtf((float)(character->dirX * character->dirX + character->dirY * character->dirY));
+        float velX = (character->dirX / len) * character->speed * dt;
+        float velY = (character->dirY / len) * character->speed * dt;
 
         // 1. Move and check X axis against both solid tiles and other characters
         float nextX = character->position.x + velX;
@@ -171,10 +204,10 @@ void moveCharacter(Character *character, int dirX, int dirY, int *map, int mapHe
         }
 
         // Check vertical first so diagonal movement displays Up (1) or Down (0)
-        if (dirY > 0)      character->spriteIndex.x = 0.0f; // Down
-        else if (dirY < 0) character->spriteIndex.x = 1.0f; // Up
-        else if (dirX < 0) character->spriteIndex.x = 2.0f; // Left
-        else if (dirX > 0) character->spriteIndex.x = 3.0f; // Right
+        if (character->dirY > 0)      character->spriteIndex.x = 0.0f; // Down
+        else if (character->dirY < 0) character->spriteIndex.x = 1.0f; // Up
+        else if (character->dirX < 0) character->spriteIndex.x = 2.0f; // Left
+        else if (character->dirX > 0) character->spriteIndex.x = 3.0f; // Right
 
         // Note: if you want per-character animation timers later, add `float animTimer` to Character
         static float animTimer = 0.0f;
@@ -192,13 +225,13 @@ void moveCharacter(Character *character, int dirX, int dirY, int *map, int mapHe
 }
 
 void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount) {
-    int dirX = 0;
-    int dirY = 0;
+    player->dirX = 0;
+    player->dirY = 0;
+    
+    if (IsKeyDown(KEY_A)) player->dirX -= 1;
+    if (IsKeyDown(KEY_D)) player->dirX += 1;
+    if (IsKeyDown(KEY_W)) player->dirY -= 1;
+    if (IsKeyDown(KEY_S)) player->dirY += 1;
 
-    if (IsKeyDown(KEY_A)) dirX -= 1;
-    if (IsKeyDown(KEY_D)) dirX += 1;
-    if (IsKeyDown(KEY_W)) dirY -= 1;
-    if (IsKeyDown(KEY_S)) dirY += 1;
-
-    moveCharacter(player, dirX, dirY, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount, characters, characterCount);
+    moveCharacter(player, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount, characters, characterCount);
 }

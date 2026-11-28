@@ -12,6 +12,9 @@ Character player = {
     .height = 16.0f,
     .spriteIndex = { 0.0f, 0.0f },
     .health = 10,
+
+    .dirX = 0,
+    .dirY = 0,
     .moveFrameCount = 4,
     .moveFrameCurrent = 1,
     .speed = 50.0f,
@@ -27,18 +30,45 @@ Character npc1 = {
     .height = 16.0f,
     .spriteIndex = { 0.0f, 0.0f },
     .health = 10,
+
+    .dirX = 0,
+    .dirY = 0,
     .moveFrameCount = 4,
     .moveFrameCurrent = 1,
-    .speed = 2.0f,
+    .speed = 30.0f,
     .animTimerMax = 0.15f,
 
     .hitboxOffset = { 3.0f, 10.0f },
     .hitboxSize = { 10.0f, 6.0f }
 };
 
+Character npc2 = {
+    .position = { 200.0f, 192.0f },
+    .width = 16.0f,
+    .height = 16.0f,
+    .spriteIndex = { 0.0f, 0.0f },
+    .health = 10,
+
+    .dirX = -1,
+    .dirY = 0,
+    .moveFrameCount = 4,
+    .moveFrameCurrent = 1,
+    .speed = 30.0f,
+    .animTimerMax = 0.15f,
+
+    .hitboxOffset = { 3.0f, 10.0f },
+    .hitboxSize = { 10.0f, 6.0f }
+};
+
+TextBox npc1TextBox = {
+    .i = 0,
+    .isActive = false
+};
+const char *npc1Text[] = {"Hello world!", "I am really happy", "to see you today"};
+
 // List of all active characters in this level for character-to-character collision
-Character *testCenterCharacters[] = { &player, &npc1 };
-const int testCenterCharacterCount = sizeof(testCenterCharacters) / sizeof(testCenterCharacters[0]);
+Character *testCenterCharacters[] = { &player, &npc1, &npc2 }; // stores pointers to all characters in the level for collision detection
+const int testCenterCharacterCount = sizeof(testCenterCharacters) / sizeof(testCenterCharacters[0]); // calculates the number of characters in the level by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
 
 static Camera2D camera = { 0 };
 
@@ -115,28 +145,60 @@ const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCente
 void testCenterLogic(GameState *currentState, Vector2 mouse){
     movePlayer(&player, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
     updateCamera(&camera, &player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
+
+    // NPC 2 patrol logic: flip direction only when hitting either boundary
+    if (npc2.position.x <= 150.0f) npc2.dirX = 1;
+    if (npc2.position.x >= 200.0f) npc2.dirX = -1;
+    moveCharacter(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+
+    // Logic for openting npc1 text box when player is in range and presses E
+    if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
+        (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
+        
+        if (IsKeyPressed(KEY_E) && !npc1TextBox.isActive) {
+            npc1TextBox.isActive = true;
+        } 
+        else if (IsKeyPressed(KEY_E) && npc1TextBox.isActive) {
+            npc1TextBox.isActive = false;
+        }
+    } else {
+        npc1TextBox.isActive = false;
+    }
 }
 
 void testCenterRender(){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
-
-        // Y-sort so whichever character is lower on screen renders in front
-        if (npc1.position.y < player.position.y) {
-            renderCharacter(&npc1, testCenterSpriteSheet2);
-            renderCharacter(&player, testCenterSpriteSheet);
-        } else {
-            renderCharacter(&player, testCenterSpriteSheet);
-            renderCharacter(&npc1, testCenterSpriteSheet2);
-        }
+        // render characters in order of their Y position to create a layering effect
+        renderCharacter(&npc1, testCenterSpriteSheet2);
+        renderCharacter(&npc2, testCenterSpriteSheet2);
+        renderCharacter(&player, testCenterSpriteSheet);
+        // determines layering of characters based on their Y position and whether they are colliding with each other
+        // Y-sort so whichever character is lower on screen renders in frontss
+                          // Character *character, Character *player, 
+                          // Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
+                          // Vector2 characterPositionOffset, Vector2 characterSizeOffset, 
+                          // Vector2 playerPositionOffset, Vector2 playerSizeOffsets
+        renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ -4, -4 });
+        renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ -4, -4 });
     EndMode2D();
 
     // Display player position for debugging
     DrawTextEx(mainFont, TextFormat("%d %d", (int)player.position.x, (int)player.position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
-    if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, 16, 16 }, 
+    
+    // Logic for openting npc1 text box when player is in range and presses E
+    if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
         (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
+    
+        DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
+    }
+    renderTextBox(&npc1TextBox, npc1Text, mainFont);
+    
+    if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height }, 
+        (Rectangle){ npc2.position.x, npc2.position.y, npc2.width-4, npc2.height-4 })) {
         
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
-    
     }
 }
