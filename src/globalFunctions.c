@@ -84,6 +84,8 @@ void updateTextBox(TextBox *tb) { // logic for advancing through text in a dialo
         if (tb->i >= tb->textCount){ // closes the text box when the player has reached the end of the text
             tb->i = 0;
             tb->isActive = false;
+            tb->isRead = true; // marks that the player has read all the text
+            tb->isFinished = true; // not only marks the player read the text, but it also signifies that they just finished the prompt so it can bring up an inputBox if necessary
         }
     }
 }
@@ -95,6 +97,29 @@ void renderTextBox(TextBox *tb, const char *text[], Font font){ // renders the t
     DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
     DrawRectangleLines(4, 100, 248, 40, WHITE);
     DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
+}
+
+void updateInputBox(InputBox *ib) {
+    if (!ib->isActive || ib->textCount <= 0) return;
+
+    if (IsKeyPressed(KEY_W)) {
+        ib->i--;
+        if (ib->i < 0) ib->i = ib->textCount - 1;
+    } else if (IsKeyPressed(KEY_S)) {
+        ib->i++;
+        if (ib->i >= ib->textCount) ib->i = 0;
+    } else if (IsKeyPressed(KEY_E)) {
+        ib->isActive = false;
+        ib->i = 0;
+    }
+}
+
+void renderInputBox(InputBox *ib, const char *text[], Font font) {
+    if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount) return;
+
+    DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
+    DrawRectangleLines(4, 100, 248, 40, WHITE);
+    DrawTextEx(font, text[ib->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
 }
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
