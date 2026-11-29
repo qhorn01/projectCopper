@@ -176,7 +176,7 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
     if (npc2.position.x >= 200.0f) npc2.dirX = -1;
     moveCharacter(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
 
-    // START OF TEXT BOX AND INPUT BOX
+    // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for opening npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
         (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
@@ -200,7 +200,7 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
             npc1TextBox.isActive = true;
         }
     }
-    // END OF TEXT BOX AND INPUT BOX
+    // END OF TEXT BOX AND INPUT BOX TB0001
 }
 
 void testCenterRender(){
@@ -225,7 +225,7 @@ void testCenterRender(){
     // Display player position for debugging
     DrawTextEx(mainFont, TextFormat("%d %d", (int)player.position.x, (int)player.position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
     
-    // START OF TEXT BOX AND INPUT BOX
+    // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for openting npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
         (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
@@ -234,7 +234,7 @@ void testCenterRender(){
     }
     renderTextBox(&npc1TextBox, npc1Text, mainFont, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     renderInputBox(&npc1InputBox, npc1InputText, mainFont, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
-    // END OF TEXT BOX AND INPUT BOX
+    // END OF TEXT BOX AND INPUT BOX TB0001
     
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height }, 
         (Rectangle){ npc2.position.x, npc2.position.y, npc2.width-4, npc2.height-4 })) {

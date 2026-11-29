@@ -123,6 +123,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor
     DrawRectangle(4, 100, 248, 40, backgroundColor);
     DrawRectangleLines(4, 100, 248, 40, outlineColor);
     DrawTextEx(font, text[ib->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
+    DrawTextEx(font, TextFormat("%d / %d", ib->i + 1, ib->textCount), (Vector2){ 212, 128 }, 12.0f, 1.0f, textColor);
 }
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
