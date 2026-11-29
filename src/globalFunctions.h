@@ -50,9 +50,9 @@ void renderCharacter(Character *Character, Texture2D spriteSheet);
 void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
 
-void updateTextBox(TextBox *tb);
+bool updateTextBox(TextBox *tb);
 void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
-void updateInputBox(InputBox *ib);
+bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);

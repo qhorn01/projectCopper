@@ -186,15 +186,13 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
         // step middle, then final step top because we use the E key for all of the 
         // selections
         if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
-            updateInputBox(&npc1InputBox);
-            if (!npc1InputBox.isActive) {
+            if (updateInputBox(&npc1InputBox)) {
                 npc1TextBox.i = 0;
                 npc1TextBox.isActive = false;
                 npc1InputBox.i = 0;
             }
         } else if (npc1TextBox.isActive) { // step 2: player presses E to advance the text box
-            updateTextBox(&npc1TextBox);
-            if (!npc1TextBox.isActive) {
+            if (updateTextBox(&npc1TextBox)) {
                 npc1InputBox.isActive = true;
                 npc1InputBox.i = 0;
             }

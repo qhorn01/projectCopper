@@ -78,15 +78,17 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
         }
 }
 
-void updateTextBox(TextBox *tb) { // logic for advancing through text in a dialogue box
+bool updateTextBox(TextBox *tb) {
     if (IsKeyPressed(KEY_E)) {
         tb->i++;
-        if (tb->i >= tb->textCount){ // closes the text box when the player has reached the end of the text
+        if (tb->i >= tb->textCount) {
             tb->i = 0;
             tb->isActive = false;
-            tb->isRead = true; // marks that the player has read all the text
+            tb->isRead = true;
+            return true; // Finished on this exact frame
         }
     }
+    return false;
 }
 
 void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor){ // renders the text box to the screen while keeping track of variables changed from updateTextBox
@@ -98,8 +100,8 @@ void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, 
     DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
 }
 
-void updateInputBox(InputBox *ib) {
-    if (!ib->isActive || ib->textCount <= 0) return;
+bool updateInputBox(InputBox *ib) {
+    if (!ib->isActive || ib->textCount <= 0) return false;
 
     if (IsKeyPressed(KEY_W)) {
         ib->i--;
@@ -110,7 +112,9 @@ void updateInputBox(InputBox *ib) {
     } else if (IsKeyPressed(KEY_E)) {
         ib->isActive = false;
         ib->i = 0;
+        return true; // Input box selection made on this exact frame
     }
+    return false;
 }
 
 void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor) {
