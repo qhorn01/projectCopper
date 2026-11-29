@@ -60,28 +60,29 @@ Character npc2 = {
     .hitboxSize = { 10.0f, 6.0f }
 };
 
+// NPC 1 dialogue START
 const char *npc1Text[] = {
     "Hello, I am really happy to see you\ntoday!", 
     "This is the test center level, only\nmeant for the developers to tinker", 
-    "around in. I wish you the best with\ndevelopment",
-    "Goodbye!"
+    "around in. I wish you the best with\ndevelopment. Goodbye!"
 };
 TextBox npc1TextBox = {
     .i = 0,
     .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
     .isActive = false,
-    .isRead = false,
-    .isFinished = false
+    .isRead = false
 };
-const char *npc1AnswerText[] = {
+const char *npc1InputText[] = {
     "You too!",
-    "Thanks!"
+    "Thanks!",
+    "I appreciate the information"
 };
 InputBox npc1InputBox = {
     .i = 0,
-    .textCount = sizeof(npc1AnswerText) / sizeof(npc1AnswerText[0]),
+    .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
     .isActive = false
 };
+// NPC 1 dialogue END
 
 // List of all active characters in this level for character-to-character collision
 Character *testCenterCharacters[] = { &player, &npc1, &npc2 }; // stores pointers to all characters in the level for collision detection
@@ -175,34 +176,33 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
     if (npc2.position.x >= 200.0f) npc2.dirX = -1;
     moveCharacter(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
 
-    // Logic for openting npc1 text box when player is in range and presses E
+    // START OF TEXT BOX AND INPUT BOX
+    // Logic for opening npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
-        (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
-        
-        // allows player to open the text box when in range and pressing E, and allows player to advance through text by pressing E again
-        if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
-           (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
-            
-            if (npc1InputBox.isActive) {
-                updateInputBox(&npc1InputBox);
-            } else if (npc1TextBox.isActive) {
-                updateTextBox(&npc1TextBox);
-                if (npc1TextBox.isFinished) {
-                    npc1TextBox.isFinished = false;
-                    npc1InputBox.isActive = true;
-                    npc1InputBox.i = 0;
-                }
-            } else if (IsKeyPressed(KEY_E)) {
-                npc1TextBox.isActive = true;
+        (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
+        // Conditional logic for text box and input box
+        // since the first order of the text box is to press E to activate it, 
+        // we need to put that at the bottom of the conditional then the second
+        // step middle, then final step top because we use the E key for all of the 
+        // selections
+        if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
+            updateInputBox(&npc1InputBox);
+            if (!npc1InputBox.isActive) {
+                npc1TextBox.i = 0;
+                npc1TextBox.isActive = false;
+                npc1InputBox.i = 0;
             }
-        } else {
-            npc1TextBox.i = 0;
-            npc1TextBox.isActive = false;
-            npc1TextBox.isFinished = false;
-            npc1InputBox.i = 0;
-            npc1InputBox.isActive = false;
+        } else if (npc1TextBox.isActive) { // step 2: player presses E to advance the text box
+            updateTextBox(&npc1TextBox);
+            if (!npc1TextBox.isActive) {
+                npc1InputBox.isActive = true;
+                npc1InputBox.i = 0;
+            }
+        } else if (IsKeyPressed(KEY_E)) { // step 1: player presses E to activate the text box
+            npc1TextBox.isActive = true;
         }
     }
+    // END OF TEXT BOX AND INPUT BOX
 }
 
 void testCenterRender(){
@@ -227,14 +227,16 @@ void testCenterRender(){
     // Display player position for debugging
     DrawTextEx(mainFont, TextFormat("%d %d", (int)player.position.x, (int)player.position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
     
+    // START OF TEXT BOX AND INPUT BOX
     // Logic for openting npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
         (Rectangle){ npc1.position.x, npc1.position.y, npc1.width-4, npc1.height-4 })) {
     
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
-    renderTextBox(&npc1TextBox, npc1Text, mainFont);
-    renderInputBox(&npc1InputBox, npc1AnswerText, mainFont);
+    renderTextBox(&npc1TextBox, npc1Text, mainFont, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    renderInputBox(&npc1InputBox, npc1InputText, mainFont, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    // END OF TEXT BOX AND INPUT BOX
     
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height }, 
         (Rectangle){ npc2.position.x, npc2.position.y, npc2.width-4, npc2.height-4 })) {

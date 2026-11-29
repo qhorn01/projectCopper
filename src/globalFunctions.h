@@ -37,7 +37,6 @@ typedef struct {
     const int textCount; // total number of lines in the dialogue
     bool isActive; // whether the dialogue box is currently active and should be rendered
     bool isRead; // permanently marks the player read the message
-    bool isFinished; // marks the player just finished reading at that moment to determine if something should happen after reading. Not permanently true
 } TextBox; // dialogue box that displays text on the screen
 
 typedef struct {
@@ -52,9 +51,9 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
 
 void updateTextBox(TextBox *tb);
-void renderTextBox(TextBox *tb, const char *text[], Font font);
+void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
 void updateInputBox(InputBox *ib);
-void renderInputBox(InputBox *ib, const char *text[], Font font);
+void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 

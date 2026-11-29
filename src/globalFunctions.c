@@ -85,18 +85,17 @@ void updateTextBox(TextBox *tb) { // logic for advancing through text in a dialo
             tb->i = 0;
             tb->isActive = false;
             tb->isRead = true; // marks that the player has read all the text
-            tb->isFinished = true; // not only marks the player read the text, but it also signifies that they just finished the prompt so it can bring up an inputBox if necessary
         }
     }
 }
 
-void renderTextBox(TextBox *tb, const char *text[], Font font){ // renders the text box to the screen while keeping track of variables changed from updateTextBox
+void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor){ // renders the text box to the screen while keeping track of variables changed from updateTextBox
     if (!tb->isActive) return;
 
     // Draw box across the bottom 40 pixels of the 256x144 game screen
-    DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
-    DrawRectangleLines(4, 100, 248, 40, WHITE);
-    DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
+    DrawRectangle(4, 100, 248, 40, backgroundColor);
+    DrawRectangleLines(4, 100, 248, 40, outlineColor);
+    DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
 }
 
 void updateInputBox(InputBox *ib) {
@@ -114,12 +113,12 @@ void updateInputBox(InputBox *ib) {
     }
 }
 
-void renderInputBox(InputBox *ib, const char *text[], Font font) {
+void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor) {
     if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount) return;
 
-    DrawRectangle(4, 100, 248, 40, GetColor(0x14141eee));
-    DrawRectangleLines(4, 100, 248, 40, WHITE);
-    DrawTextEx(font, text[ib->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, WHITE);
+    DrawRectangle(4, 100, 248, 40, backgroundColor);
+    DrawRectangleLines(4, 100, 248, 40, outlineColor);
+    DrawTextEx(font, text[ib->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
 }
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
