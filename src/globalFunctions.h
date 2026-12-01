@@ -33,6 +33,17 @@ typedef struct {
 } Character; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
 
 typedef struct {
+    float radiusH;        // Horizontal radius of the ellipse (e.g., 14.0f)
+    float radiusV;        // Vertical radius of the ellipse (e.g., 9.0f)
+    Vector2 offset;       // Offset from owner->position to ellipse center (e.g., { 8.0f, 12.0f })
+    bool showDebug;       // Toggle ellipse & hitbox visibility
+
+    Vector2 circleCenter; // Current world-space center of the orbiting attack circle
+    float circleRadius;   // Radius of the attack hitbox circle (e.g., 5.0f)
+    bool isAttacking;     // True while an attack swing is active
+} AttackEllipse;
+
+typedef struct {
     int i; // index of the dialogue line currently being displayed
     const int textCount; // total number of lines in the dialogue
     bool isActive; // whether the dialogue box is currently active and should be rendered
@@ -46,9 +57,14 @@ typedef struct {
 } InputBox;
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
+
+void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
+void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
 void renderCharacter(Character *Character, Texture2D spriteSheet);
 void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
+void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget);
+void renderAttackEllipse(const Character *owner, const AttackEllipse *attack);
 
 bool updateTextBox(TextBox *tb);
 void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
@@ -60,8 +76,5 @@ void updateCamera(Camera2D *camera, Character *target, int screenWidth, int scre
 bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
 Rectangle getCharacterHitbox(Character *character);
 bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *characters[], int characterCount);
-
-void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
-void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
 
 #endif

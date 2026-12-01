@@ -67,15 +67,50 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
             renderCharacter(character, characterSpriteSheet);
             renderCharacter(player, playerSpriteSheet);
             
-        } else if (character->position.y > player->position.y &&
-            CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
-                                            player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
-            (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
-                         character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })){
-            
-            renderCharacter(player, playerSpriteSheet);
-            renderCharacter(character, characterSpriteSheet);
-        }
+    } else if (character->position.y > player->position.y &&
+        CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
+                                        player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
+        (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
+                        character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })){
+        
+        renderCharacter(player, playerSpriteSheet);
+        renderCharacter(character, characterSpriteSheet);
+    }
+}
+
+void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget) {
+    // 1. Find the world-space center of the ellipse on the player
+    float cx = owner->position.x + attack->offset.x;
+    float cy = owner->position.y + attack->offset.y;
+
+    // 2. Get the angle from the ellipse center toward the aim target
+    float dx = worldAimTarget.x - cx;
+    float dy = worldAimTarget.y - cy;
+    float angle = atan2f(dy, dx);
+
+    // 3. Place the attack circle onto the ellipse perimeter at that angle
+    attack->circleCenter.x = cx + cosf(angle) * attack->radiusH;
+    attack->circleCenter.y = cy + sinf(angle) * attack->radiusV;
+
+    // Trigger attack on left mouse click (or spacebar)
+    attack->isAttacking = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+}
+
+void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
+    if (attack->showDebug) {
+        int cx = (int)roundf(owner->position.x + attack->offset.x);
+        int cy = (int)roundf(owner->position.y + attack->offset.y);
+        DrawEllipseLines(cx, cy, attack->radiusH, attack->radiusV, GREEN);
+    }
+
+    int circleX = (int)roundf(attack->circleCenter.x);
+    int circleY = (int)roundf(attack->circleCenter.y);
+
+    if (attack->isAttacking) {
+        DrawCircleLines(circleX, circleY, attack->circleRadius, RED);
+    } else if (attack->showDebug) {
+        DrawCircleLines(circleX, circleY, attack->circleRadius, YELLOW);
+    }
 }
 
 bool updateTextBox(TextBox *tb) {

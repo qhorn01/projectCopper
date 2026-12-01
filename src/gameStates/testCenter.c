@@ -23,6 +23,14 @@ Character player = {
     .hitboxOffset = { 3.0f, 10.0f },
     .hitboxSize = { 10.0f, 6.0f }
 };
+AttackEllipse playerAttack = {
+    .radiusH = 14.0f,
+    .radiusV = 14.0f,
+    .offset = { 8.0f, 8.0f },
+    .showDebug = true,
+    .circleRadius = 5.0f,
+    .isAttacking = false
+};
 
 Character npc1 = {
     .position = { 16.0f, 160.0f },
@@ -160,9 +168,12 @@ int testCenterTileMap[MAP_WIDTH * MAP_HEIGHT] = {
 const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
-void testCenterLogic(GameState *currentState, Vector2 mouse){
+void testCenterLogic(GameState *currentState, Vector2 mouse){ 
     if (!npc1TextBox.isActive && !npc1InputBox.isActive) {
         movePlayer(&player, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+
+        Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
+        updateAttackEllipse(&playerAttack, &player, worldMouse);
     } else {
         player.dirX = 0;
         player.dirY = 0;
@@ -171,10 +182,12 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
 
     updateCamera(&camera, &player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
-    // NPC 2 patrol logic: flip direction only when hitting either boundary
+    // STARRT NPC 2 patrol logic: flip direction only when hitting either boundary
     if (npc2.position.x <= 150.0f) npc2.dirX = 1;
     if (npc2.position.x >= 200.0f) npc2.dirX = -1;
     moveCharacter(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+    // END NPC 2 patrol logic: flip direction only when hitting either boundary
+
 
     // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for opening npc1 text box when player is in range and presses E
@@ -209,7 +222,12 @@ void testCenterRender(){
         // render characters in order of their Y position to create a layering effect
         renderCharacter(&npc1, testCenterSpriteSheet2);
         renderCharacter(&npc2, testCenterSpriteSheet2);
+        
+        // START Player
         renderCharacter(&player, testCenterSpriteSheet);
+        renderAttackEllipse(&player, &playerAttack);
+        // END Player
+
         // determines layering of characters based on their Y position and whether they are colliding with each other
         // Y-sort so whichever character is lower on screen renders in frontss
                           // Character *character, Character *player, 
@@ -217,9 +235,9 @@ void testCenterRender(){
                           // Vector2 characterPositionOffset, Vector2 characterSizeOffset, 
                           // Vector2 playerPositionOffset, Vector2 playerSizeOffsets
         renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
-                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ -4, -4 });
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
-                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ -4, -4 });
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     EndMode2D();
 
     // Display player position for debugging
