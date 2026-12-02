@@ -43,7 +43,7 @@ void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float
 }
 
 void renderCharacter(Character *character, Texture2D spriteSheet){ // renders Character to screen
-    if (spriteSheet.id <= 0) return; // Prevent division-by-zero crash if texture failed to load
+    if (spriteSheet.id <= 0 || character->health <= 0) return; // Prevent division-by-zero crash if texture failed to load
     DrawTextureRec(spriteSheet, 
                     (Rectangle){ 
                         character->spriteIndex.x * character->width, 
@@ -80,17 +80,17 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
 
 void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget) {
     // 1. Find the world-space center of the ellipse on the player
-    float cx = owner->position.x + attack->offset.x;
-    float cy = owner->position.y + attack->offset.y;
+    float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the character sprite to the center of the ellipse
+    float centerY = owner->position.y + attack->offset.y;
 
     // 2. Get the angle from the ellipse center toward the aim target
-    float dx = worldAimTarget.x - cx;
-    float dy = worldAimTarget.y - cy;
+    float dx = worldAimTarget.x - centerX; // d stands for delta, which is the difference between the aim target and the ellipse center
+    float dy = worldAimTarget.y - centerY;
     float angle = atan2f(dy, dx);
 
     // 3. Place the attack circle onto the ellipse perimeter at that angle
-    attack->circleCenter.x = cx + cosf(angle) * attack->radiusH;
-    attack->circleCenter.y = cy + sinf(angle) * attack->radiusV;
+    attack->circleCenter.x = centerX + cosf(angle) * attack->radiusH;
+    attack->circleCenter.y = centerY + sinf(angle) * attack->radiusV;
 
     // Trigger attack on left mouse click (or spacebar)
     attack->isAttacking = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -98,12 +98,12 @@ void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 
 
 void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
     if (attack->showDebug) {
-        int cx = (int)roundf(owner->position.x + attack->offset.x);
-        int cy = (int)roundf(owner->position.y + attack->offset.y);
-        DrawEllipseLines(cx, cy, attack->radiusH, attack->radiusV, GREEN);
+        int centerX = (int)roundf(owner->position.x + attack->offset.x);
+        int centerY = (int)roundf(owner->position.y + attack->offset.y);
+        DrawEllipseLines(centerX, centerY, attack->radiusH, attack->radiusV, GREEN);
     }
 
-    int circleX = (int)roundf(attack->circleCenter.x);
+    int circleX = (int)roundf(attack->circleCenter.x);// coordinates for the attack circle that orbits the ellipse, which is where the hitbox will be drawn
     int circleY = (int)roundf(attack->circleCenter.y);
 
     if (attack->isAttacking) {
@@ -241,7 +241,7 @@ bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *chara
     for (int i = 0; i < characterCount; i++) {
         Character *other = characters[i];
         // Skip null entries and skip checking collision against itself
-        if (other == NULL || other == self) continue;
+        if (other == NULL || other == self || other->health <= 0) continue;
 
         Rectangle otherHitbox = getCharacterHitbox(other);
         if (CheckCollisionRecs(hitbox, otherHitbox)) {

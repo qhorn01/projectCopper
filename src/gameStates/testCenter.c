@@ -24,8 +24,8 @@ Character player = {
     .hitboxSize = { 10.0f, 6.0f }
 };
 AttackEllipse playerAttack = {
-    .radiusH = 14.0f,
-    .radiusV = 14.0f,
+    .radiusH = 11.0f,
+    .radiusV = 12.0f,
     .offset = { 8.0f, 8.0f },
     .showDebug = true,
     .circleRadius = 5.0f,
@@ -191,26 +191,28 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
 
     // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for opening npc1 text box when player is in range and presses E
-    if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
-        (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
-        // Conditional logic for text box and input box
-        // since the first order of the text box is to press E to activate it, 
-        // we need to put that at the bottom of the conditional then the second
-        // step middle, then final step top because we use the E key for all of the 
-        // selections
-        if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
-            if (updateInputBox(&npc1InputBox)) {
-                npc1TextBox.i = 0;
-                npc1TextBox.isActive = false;
-                npc1InputBox.i = 0;
+    if (npc1.health > 0) { // only allow interaction if npc1 is alive
+        if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
+            (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
+            // Conditional logic for text box and input box
+            // since the first order of the text box is to press E to activate it, 
+            // we need to put that at the bottom of the conditional then the second
+            // step middle, then final step top because we use the E key for all of the 
+            // selections
+            if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
+                if (updateInputBox(&npc1InputBox)) {
+                    npc1TextBox.i = 0;
+                    npc1TextBox.isActive = false;
+                    npc1InputBox.i = 0;
+                }
+            } else if (npc1TextBox.isActive) { // step 2: player presses E to advance the text box
+                if (updateTextBox(&npc1TextBox)) {
+                    npc1InputBox.isActive = true;
+                    npc1InputBox.i = 0;
+                }
+            } else if (IsKeyPressed(KEY_E)) { // step 1: player presses E to activate the text box
+                npc1TextBox.isActive = true;
             }
-        } else if (npc1TextBox.isActive) { // step 2: player presses E to advance the text box
-            if (updateTextBox(&npc1TextBox)) {
-                npc1InputBox.isActive = true;
-                npc1InputBox.i = 0;
-            }
-        } else if (IsKeyPressed(KEY_E)) { // step 1: player presses E to activate the text box
-            npc1TextBox.isActive = true;
         }
     }
     // END OF TEXT BOX AND INPUT BOX TB0001
@@ -220,8 +222,8 @@ void testCenterRender(){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render characters in order of their Y position to create a layering effect
-        renderCharacter(&npc1, testCenterSpriteSheet2);
-        renderCharacter(&npc2, testCenterSpriteSheet2);
+        if (npc1.health > 0) renderCharacter(&npc1, testCenterSpriteSheet2);
+        if (npc2.health > 0) renderCharacter(&npc2, testCenterSpriteSheet2);
         
         // START Player
         renderCharacter(&player, testCenterSpriteSheet);
