@@ -28,6 +28,7 @@ AttackEllipse playerAttack = {
     .radiusV = 12.0f,
     .offset = { 8.0f, 8.0f },
     .showDebug = true,
+    .circleCenter = { 0.0f, 0.0f },
     .circleRadius = 5.0f,
     .isAttacking = false
 };
@@ -174,6 +175,18 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
 
         Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
         updateAttackEllipse(&playerAttack, &player, worldMouse);
+
+        // START of player attack collision detection with NPC 1
+        if (CheckCollisionRecs((Rectangle){ playerAttack.circleCenter.x - playerAttack.circleRadius, 
+            playerAttack.circleCenter.y - playerAttack.circleRadius, playerAttack.circleRadius * 2, playerAttack.circleRadius * 2 },
+            (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
+            if (playerAttack.isAttacking) {
+                npc1.health -= 1;
+                playerAttack.isAttacking = false; // Reset attack state after hitting
+            }
+        }
+        // END of player attack collision detection with NPC 1
+
     } else {
         player.dirX = 0;
         player.dirY = 0;
@@ -238,6 +251,7 @@ void testCenterRender(){
                           // Vector2 playerPositionOffset, Vector2 playerSizeOffsets
         renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+        if (npc1.health > 0) DrawRectangleLines(npc1.position.x, npc1.position.y, npc1.width, npc1.height, GetColor(0xff0000ff)); // Draw attack hitbox for debugging
         renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     EndMode2D();
