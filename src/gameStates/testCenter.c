@@ -5,6 +5,12 @@
 #include "raylib.h"
 #include "../globalFunctions.h"
 
+#define CLAY_IMPLEMENTATION
+#include "../../lib/clay.h"
+#include "../../lib/clay_renderer_raylib.c"
+
+static void *clayMemory = NULL;
+
 // structs
 Character player = {
     .position = { 16.0f, 182.0f },
@@ -113,14 +119,22 @@ void initTestCenter(void){
     testCenterSpriteSheet2 = LoadTexture("assets/tiles/testCenter/testCenterSpriteSheet2.png");
 
     mainFont = LoadFont("../assets/PressStart2P-Regular.ttf");
+
+    uint64_t clayMemorySize = Clay_MinMemorySize();
+    clayMemory = malloc(clayMemorySize);
+    Clay_Arena clayArena = Clay_CreateArenaWithCapacityAndMemory(clayMemorySize, clayMemory);
+
+    Clay_Initialize(clayArena, (Clay_Dimensions){ 256, 144 }, (Clay_ErrorHandler){ 0 });
+    Clay_SetMeasureTextFunction(Raylib_MeasureText, &mainFont);
 }
 
 void unloadTestCenter(void){
     UnloadTexture(testCenterTileset);
     UnloadTexture(testCenterSpriteSheet);
     UnloadTexture(testCenterSpriteSheet2);
-
     UnloadFont(mainFont);
+
+    free(clayMemory);
 }
 
 #define MAP_WIDTH  32
@@ -210,8 +224,7 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
             // Conditional logic for text box and input box
             // since the first order of the text box is to press E to activate it, 
             // we need to put that at the bottom of the conditional then the second
-            // step middle, then final step top because we use the E key for all of the 
-            // selections
+            // step middle, then final step top because we use the E key for all of the selections
             if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
                 if (updateInputBox(&npc1InputBox)) {
                     npc1TextBox.i = 0;
@@ -231,29 +244,25 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
     // END OF TEXT BOX AND INPUT BOX TB0001
 }
 
-void testCenterRender(){
+void testCenterRender(Vector2 mouse){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render characters in order of their Y position to create a layering effect
         if (npc1.health > 0) renderCharacter(&npc1, testCenterSpriteSheet2);
         if (npc2.health > 0) renderCharacter(&npc2, testCenterSpriteSheet2);
-        
-        // START Player
-        renderCharacter(&player, testCenterSpriteSheet);
-        renderAttackEllipse(&player, &playerAttack);
-        // END Player
-
         // determines layering of characters based on their Y position and whether they are colliding with each other
-        // Y-sort so whichever character is lower on screen renders in frontss
-                          // Character *character, Character *player, 
-                          // Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
-                          // Vector2 characterPositionOffset, Vector2 characterSizeOffset, 
-                          // Vector2 playerPositionOffset, Vector2 playerSizeOffsets
+        // Y-sort so whichever character is lower on screen renders in fronts
         renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         if (npc1.health > 0) DrawRectangleLines(npc1.position.x, npc1.position.y, npc1.width, npc1.height, GetColor(0xff0000ff)); // Draw attack hitbox for debugging
         renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+
+        // START Player
+        renderCharacter(&player, testCenterSpriteSheet);
+        renderAttackEllipse(&player, &playerAttack);
+        // END Player
+        
     EndMode2D();
 
     // Display player position for debugging
@@ -275,4 +284,45 @@ void testCenterRender(){
         
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
+
+    // START Clay testing
+    Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
+    Vector2 wheel = GetMouseWheelMoveV();
+    Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
+
+    Clay_BeginLayout();
+
+    CLAY(CLAY_ID("TestOuterScreen"), {
+        .layout = {
+            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+            .padding = { 4, 4, 4, 4 },
+            .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
+        }
+    }) {
+        CLAY(CLAY_ID("TestDialogueBox"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(40) },
+                .padding = { 6, 6, 4, 4 },
+                .layoutDirection = CLAY_LEFT_TO_RIGHT // CLAY_TOP_TO_BOTTOM
+            },
+            .backgroundColor = { 20, 20, 30, 238 },
+            .border = { .color = { 255, 255, 255, 255 }, .width = { 1, 1, 1, 1 } },
+            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+        }) {
+            CLAY_TEXT(
+            CLAY_STRING("lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."),
+                CLAY_TEXT_CONFIG({
+                    .fontId = 0,
+                    .fontSize = 16,
+                    .letterSpacing = 1,
+                    .textColor = { 255, 255, 255, 255 }
+                })
+            );
+        }
+    }
+
+    Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
+    Clay_Raylib_Render(renderCommands, &mainFont);
+    // END Clay testing
 }

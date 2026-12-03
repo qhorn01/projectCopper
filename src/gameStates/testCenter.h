@@ -11,6 +11,6 @@ void initTestCenter(void);
 void unloadTestCenter(void);
 
 void testCenterLogic(GameState *currentState, Vector2 mouse);
-void testCenterRender();
+void testCenterRender(Vector2 mouse);
 
 #endif

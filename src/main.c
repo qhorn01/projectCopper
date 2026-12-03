@@ -102,7 +102,7 @@ int main()
                 case MENU:
                     break;
                 case TEST_CENTER:
-                    testCenterRender();
+                    testCenterRender(virtualMouse);
                     break;
                 default:
                     break;
