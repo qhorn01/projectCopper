@@ -7,6 +7,10 @@
 #include <stdbool.h>
 
 #include "raylib.h"
+#include "../lib/clay.h"
+
+void initClayForFont(Font *font);
+void Clay_Raylib_Render(Clay_RenderCommandArray renderCommands, Font *fonts);
 
 typedef enum { // defined in main.c
     MENU,
@@ -44,8 +48,8 @@ typedef struct {
 } AttackEllipse;
 
 typedef struct {
-    int i; // index of the dialogue line currently being displayed
-    const int textCount; // total number of lines in the dialogue
+     // int i; // index of the dialogue line currently being displayed
+    // const int textCount; // total number of lines in the dialogue
     bool isActive; // whether the dialogue box is currently active and should be rendered
     bool isRead; // permanently marks the player read the message
 } TextBox; // dialogue box that displays text on the screen
@@ -67,7 +71,7 @@ void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 
 void renderAttackEllipse(const Character *owner, const AttackEllipse *attack);
 
 bool updateTextBox(TextBox *tb);
-void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
+void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor);
 

@@ -2,14 +2,25 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "raylib.h"
 #include "globalFunctions.h"
+
+#define CLAY_IMPLEMENTATION
+#include "../lib/clay.h"
+#include "../lib/clay_renderer_raylib.c"
+
+#pragma GCC diagnostic pop
 /*
 This .c file contains functions that correspond with specific structs
 Everytime you see something like "Item struct:" that indicates that all
 functions below it are to only be used for that specified struct
 */
+
+void initClayForFont(Font *font) {
+    Clay_SetMeasureTextFunction(Raylib_MeasureText, font);
+}
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {
     // Prevent division-by-zero crash if texture failed to load or tile dimensions are invalid
@@ -115,24 +126,60 @@ void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
 
 bool updateTextBox(TextBox *tb) {
     if (IsKeyPressed(KEY_E)) {
-        tb->i++;
-        if (tb->i >= tb->textCount) {
-            tb->i = 0;
-            tb->isActive = false;
-            tb->isRead = true;
-            return true; // Finished on this exact frame
-        }
+        return true; // Finished on this exact frame
     }
     return false;
 }
 
-void renderTextBox(TextBox *tb, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor){ // renders the text box to the screen while keeping track of variables changed from updateTextBox
-    if (!tb->isActive) return;
+void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
+    if (!tb->isActive || text == NULL) return;
 
-    // Draw box across the bottom 40 pixels of the 256x144 game screen
-    DrawRectangle(4, 100, 248, 40, backgroundColor);
-    DrawRectangleLines(4, 100, 248, 40, outlineColor);
-    DrawTextEx(font, text[tb->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
+    Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
+    Vector2 wheel = GetMouseWheelMoveV();
+    Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
+
+    Clay_BeginLayout();
+
+    CLAY(CLAY_ID("DialogueOuterScreen"), {
+        .layout = {
+            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+            .padding = { 4, 4, 4, 4 },
+            .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
+        }
+    }) {
+        CLAY(CLAY_ID("DialogueBox"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(48) },
+                .padding = { 6, 6, 4, 4 },
+                .layoutDirection = CLAY_TOP_TO_BOTTOM
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+            .border = {
+                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                .width = { 1, 1, 1, 1 }
+            },
+            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+        }) {
+            Clay_String textToDisplay = {
+                .length = (int32_t)strlen(text),
+                .chars = text
+            };
+            CLAY_TEXT(
+                textToDisplay,
+                CLAY_TEXT_CONFIG({
+                    .fontId = 0,
+                    .fontSize = 16,
+                    .letterSpacing = 1,
+                    .lineHeight = 0,
+                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                })
+            );
+        }
+    }
+
+    Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
+    Clay_Raylib_Render(renderCommands, &font);
 }
 
 bool updateInputBox(InputBox *ib) {

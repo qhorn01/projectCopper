@@ -5,10 +5,6 @@
 #include "raylib.h"
 #include "../globalFunctions.h"
 
-#define CLAY_IMPLEMENTATION
-#include "../../lib/clay.h"
-#include "../../lib/clay_renderer_raylib.c"
-
 static void *clayMemory = NULL;
 
 // structs
@@ -56,6 +52,36 @@ Character npc1 = {
     .hitboxOffset = { 3.0f, 10.0f },
     .hitboxSize = { 10.0f, 6.0f }
 };
+// NPC 1 dialogue START
+// At the top of testCenter.c:
+const char *npc1FullText =
+    "Hello, I am really happy to see you today!\n\n"
+    "This is the test center level, only meant for the developers to tinker around in. "
+    "Scroll down using your mouse wheel or drag the top edge of this box to read the rest of the message.\n\n"
+    "I wish you the best with development. Goodbye!";
+    
+const char *npc1Text[] = {
+    "Hello, I am really happy to see you\ntoday!", 
+    "This is the test center level, only\nmeant for the developers to tinker", 
+    "around in. I wish you the best with\ndevelopment. Goodbye!"
+};
+TextBox npc1TextBox = {
+    // .i = 0,
+    // .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
+    .isActive = false,
+    .isRead = false
+};
+const char *npc1InputText[] = {
+    "You too!",
+    "Thanks!",
+    "I appreciate the information"
+};
+InputBox npc1InputBox = {
+    .i = 0,
+    .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
+    .isActive = false
+};
+// NPC 1 dialogue END
 
 Character npc2 = {
     .position = { 200.0f, 192.0f },
@@ -74,30 +100,6 @@ Character npc2 = {
     .hitboxOffset = { 3.0f, 10.0f },
     .hitboxSize = { 10.0f, 6.0f }
 };
-
-// NPC 1 dialogue START
-const char *npc1Text[] = {
-    "Hello, I am really happy to see you\ntoday!", 
-    "This is the test center level, only\nmeant for the developers to tinker", 
-    "around in. I wish you the best with\ndevelopment. Goodbye!"
-};
-TextBox npc1TextBox = {
-    .i = 0,
-    .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
-    .isActive = false,
-    .isRead = false
-};
-const char *npc1InputText[] = {
-    "You too!",
-    "Thanks!",
-    "I appreciate the information"
-};
-InputBox npc1InputBox = {
-    .i = 0,
-    .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
-    .isActive = false
-};
-// NPC 1 dialogue END
 
 // List of all active characters in this level for character-to-character collision
 Character *testCenterCharacters[] = { &player, &npc1, &npc2 }; // stores pointers to all characters in the level for collision detection
@@ -125,7 +127,7 @@ void initTestCenter(void){
     Clay_Arena clayArena = Clay_CreateArenaWithCapacityAndMemory(clayMemorySize, clayMemory);
 
     Clay_Initialize(clayArena, (Clay_Dimensions){ 256, 144 }, (Clay_ErrorHandler){ 0 });
-    Clay_SetMeasureTextFunction(Raylib_MeasureText, &mainFont);
+    initClayForFont(&mainFont);
 }
 
 void unloadTestCenter(void){
@@ -227,7 +229,6 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
             // step middle, then final step top because we use the E key for all of the selections
             if (npc1InputBox.isActive) { // step 3: player presses E to advance the input box
                 if (updateInputBox(&npc1InputBox)) {
-                    npc1TextBox.i = 0;
                     npc1TextBox.isActive = false;
                     npc1InputBox.i = 0;
                 }
@@ -275,7 +276,7 @@ void testCenterRender(Vector2 mouse){
     
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
-    renderTextBox(&npc1TextBox, npc1Text, mainFont, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    renderTextBox(&npc1TextBox, npc1FullText, mainFont, mouse, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     renderInputBox(&npc1InputBox, npc1InputText, mainFont, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     // END OF TEXT BOX AND INPUT BOX TB0001
     
@@ -284,45 +285,4 @@ void testCenterRender(Vector2 mouse){
         
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
-
-    // START Clay testing
-    Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
-    Vector2 wheel = GetMouseWheelMoveV();
-    Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
-    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
-
-    Clay_BeginLayout();
-
-    CLAY(CLAY_ID("TestOuterScreen"), {
-        .layout = {
-            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-            .padding = { 4, 4, 4, 4 },
-            .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
-        }
-    }) {
-        CLAY(CLAY_ID("TestDialogueBox"), {
-            .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(40) },
-                .padding = { 6, 6, 4, 4 },
-                .layoutDirection = CLAY_LEFT_TO_RIGHT // CLAY_TOP_TO_BOTTOM
-            },
-            .backgroundColor = { 20, 20, 30, 238 },
-            .border = { .color = { 255, 255, 255, 255 }, .width = { 1, 1, 1, 1 } },
-            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
-        }) {
-            CLAY_TEXT(
-            CLAY_STRING("lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."),
-                CLAY_TEXT_CONFIG({
-                    .fontId = 0,
-                    .fontSize = 16,
-                    .letterSpacing = 1,
-                    .textColor = { 255, 255, 255, 255 }
-                })
-            );
-        }
-    }
-
-    Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
-    Clay_Raylib_Render(renderCommands, &mainFont);
-    // END Clay testing
 }
