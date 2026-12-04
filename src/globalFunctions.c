@@ -126,6 +126,7 @@ void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
 
 bool updateTextBox(TextBox *tb) {
     if (IsKeyPressed(KEY_E)) {
+        tb->isActive = false; // Deactivate the text box after finishing
         return true; // Finished on this exact frame
     }
     return false;
@@ -141,14 +142,14 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
 
     Clay_BeginLayout();
 
-    CLAY(CLAY_ID("DialogueOuterScreen"), {
+    CLAY(CLAY_ID("DialogueOuterScreen"), { // This is the outermost container that covers the entire screen and allows for scrolling of the dialogue box
         .layout = {
             .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
             .padding = { 4, 4, 4, 4 },
             .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
         }
     }) {
-        CLAY(CLAY_ID("DialogueBox"), {
+        CLAY(CLAY_ID("DialogueBox"), { // This is the actual dialogue box that contains the text and has a border
             .layout = {
                 .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(48) },
                 .padding = { 6, 6, 4, 4 },
@@ -160,12 +161,12 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
                 .width = { 1, 1, 1, 1 }
             },
             .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
-        }) {
+        }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
             Clay_String textToDisplay = {
-                .length = (int32_t)strlen(text),
-                .chars = text
+                .length = (int32_t)strlen(text), // Calculate the length of the text string
+                .chars = text // Pointer to the text string
             };
-            CLAY_TEXT(
+            CLAY_TEXT( // This is the text element that displays the actual dialogue text
                 textToDisplay,
                 CLAY_TEXT_CONFIG({
                     .fontId = 0,
@@ -199,13 +200,74 @@ bool updateInputBox(InputBox *ib) {
     return false;
 }
 
-void renderInputBox(InputBox *ib, const char *text[], Font font, Color textColor, Color outlineColor, Color backgroundColor) {
-    if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount) return;
+void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
+    if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount || text == NULL) return;
 
-    DrawRectangle(4, 100, 248, 40, backgroundColor);
-    DrawRectangleLines(4, 100, 248, 40, outlineColor);
-    DrawTextEx(font, text[ib->i], (Vector2){ 10, 108 }, 12.0f, 1.0f, textColor);
-    DrawTextEx(font, TextFormat("%d / %d", ib->i + 1, ib->textCount), (Vector2){ 212, 128 }, 12.0f, 1.0f, textColor);
+    Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
+    Vector2 wheel = GetMouseWheelMoveV();
+    Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
+
+    Clay_BeginLayout();
+
+    CLAY(CLAY_ID("DialogueOuterScreen"), { // This is the outermost container that covers the entire screen and allows for scrolling of the dialogue box
+        .layout = {
+            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+            .padding = { 4, 4, 4, 4 },
+            .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
+        }
+    }) {
+        // Shared parent sets the 48px height and outer border for both sections
+        CLAY(CLAY_ID("DialogueBox"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(48) },
+                .layoutDirection = CLAY_LEFT_TO_RIGHT
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+            .border = {
+                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                .width = { 1, 1, 1, 1 }
+            }
+        }){
+        CLAY(CLAY_ID("DialogueTextScroll"), { // This is the actual dialogue box that contains the text and has a border
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                .padding = { 6, 6, 4, 4 },
+                .layoutDirection = CLAY_LEFT_TO_RIGHT
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+            .border = {
+                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                .width = { 1, 1, 1, 1 }
+            },
+            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+            }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
+                Clay_String textToDisplay = {
+                    .length = (int32_t)strlen(text[ib->i]), // Calculate the length of the text string
+                    .chars = text[ib->i] // Pointer to the text string
+                };
+                CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                    textToDisplay,
+                    CLAY_TEXT_CONFIG({
+                        .fontId = 0,
+                        .fontSize = 16,
+                        .letterSpacing = 1,
+                        .lineHeight = 0,
+                        .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                    })
+                );
+            }
+            CLAY(CLAY_ID("DialogueSidePanel"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_GROW(0) }
+                },
+                .backgroundColor = { BLUE.r, BLUE.g, BLUE.b, BLUE.a },
+            }) {}
+        }
+    }
+
+    Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
+    Clay_Raylib_Render(renderCommands, &font);
 }
 
 void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {

@@ -277,7 +277,7 @@ void testCenterRender(Vector2 mouse){
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
     renderTextBox(&npc1TextBox, npc1FullText, mainFont, mouse, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
-    renderInputBox(&npc1InputBox, npc1InputText, mainFont, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    renderInputBox(&npc1InputBox, npc1InputText, mainFont, mouse, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     // END OF TEXT BOX AND INPUT BOX TB0001
     
     if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height }, 
