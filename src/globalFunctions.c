@@ -151,7 +151,7 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
     }) {
         CLAY(CLAY_ID("DialogueBox"), { // This is the actual dialogue box that contains the text and has a border
             .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(48) },
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(65) },
                 .padding = { 6, 6, 4, 4 },
                 .layoutDirection = CLAY_TOP_TO_BOTTOM
             },
@@ -170,7 +170,7 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
                 textToDisplay,
                 CLAY_TEXT_CONFIG({
                     .fontId = 0,
-                    .fontSize = 16,
+                    .fontSize = 20,
                     .letterSpacing = 1,
                     .lineHeight = 0,
                     .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -203,6 +203,8 @@ bool updateInputBox(InputBox *ib) {
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
     if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount || text == NULL) return;
 
+    const char *selectedText = TextFormat("%d / %d", ib->i + 1, ib->textCount);
+
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
     Vector2 wheel = GetMouseWheelMoveV();
     Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
@@ -220,7 +222,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
         // Shared parent sets the 48px height and outer border for both sections
         CLAY(CLAY_ID("DialogueBox"), {
             .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(48) },
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(65) },
                 .layoutDirection = CLAY_LEFT_TO_RIGHT
             },
             .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
@@ -229,40 +231,59 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                 .width = { 1, 1, 1, 1 }
             }
         }){
-        CLAY(CLAY_ID("DialogueTextScroll"), { // This is the actual dialogue box that contains the text and has a border
-            .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                .padding = { 6, 6, 4, 4 },
-                .layoutDirection = CLAY_LEFT_TO_RIGHT
-            },
-            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
-            .border = {
-                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
-                .width = { 1, 1, 1, 1 }
-            },
-            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
-            }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
-                Clay_String textToDisplay = {
-                    .length = (int32_t)strlen(text[ib->i]), // Calculate the length of the text string
-                    .chars = text[ib->i] // Pointer to the text string
-                };
-                CLAY_TEXT( // This is the text element that displays the actual dialogue text
-                    textToDisplay,
-                    CLAY_TEXT_CONFIG({
-                        .fontId = 0,
-                        .fontSize = 16,
-                        .letterSpacing = 1,
-                        .lineHeight = 0,
-                        .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
-                    })
-                );
-            }
-            CLAY(CLAY_ID("DialogueSidePanel"), {
+            CLAY(CLAY_ID("DialogueTextScroll"), { // This is the actual dialogue box that contains the text and has a border
                 .layout = {
-                    .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_GROW(0) }
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .padding = { 6, 6, 4, 4 },
+                    .layoutDirection = CLAY_LEFT_TO_RIGHT
                 },
-                .backgroundColor = { BLUE.r, BLUE.g, BLUE.b, BLUE.a },
-            }) {}
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                    .width = { 1, 1, 1, 1 }
+                },
+                .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+                }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
+                    Clay_String textToDisplay = {
+                        .length = (int32_t)strlen(text[ib->i]), // Calculate the length of the text string
+                        .chars = text[ib->i] // Pointer to the text string
+                    };
+                    CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                        textToDisplay,
+                        CLAY_TEXT_CONFIG({
+                            .fontId = 0,
+                            .fontSize = 20,
+                            .letterSpacing = 1,
+                            .lineHeight = 0,
+                            .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                        })
+                    );
+                }
+                CLAY(CLAY_ID("DialogueSidePanel"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_FIXED(60), CLAY_SIZING_GROW(0) },
+                        .childAlignment = {
+                            .x = CLAY_ALIGN_X_CENTER,
+                            .y = CLAY_ALIGN_Y_CENTER
+                        }
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                }) {
+                    Clay_String textToDisplay = {
+                        .length = (int32_t)strlen(selectedText), // Calculate the length of the text string
+                        .chars = selectedText // Pointer to the text string
+                    };
+                    CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                        textToDisplay,
+                        CLAY_TEXT_CONFIG({
+                            .fontId = 0,
+                            .fontSize = 20,
+                            .letterSpacing = 1,
+                            .lineHeight = 0,
+                            .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                        })
+                    );
+                }
         }
     }
 

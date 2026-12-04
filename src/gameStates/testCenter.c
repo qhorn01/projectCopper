@@ -59,12 +59,7 @@ const char *npc1FullText =
     "This is the test center level, only meant for the developers to tinker around in. "
     "Scroll down using your mouse wheel or drag the top edge of this box to read the rest of the message.\n\n"
     "I wish you the best with development. Goodbye!";
-    
-const char *npc1Text[] = {
-    "Hello, I am really happy to see you\ntoday!", 
-    "This is the test center level, only\nmeant for the developers to tinker", 
-    "around in. I wish you the best with\ndevelopment. Goodbye!"
-};
+
 TextBox npc1TextBox = {
     // .i = 0,
     // .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
