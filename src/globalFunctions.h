@@ -52,12 +52,16 @@ typedef struct {
     // const int textCount; // total number of lines in the dialogue
     bool isActive; // whether the dialogue box is currently active and should be rendered
     bool isRead; // permanently marks the player read the message
+    Vector2 scrollWheel;
+    Vector2 scrollOffset;
 } TextBox; // dialogue box that displays text on the screen
 
 typedef struct {
     int i; // index of the answer line currently being displayed
     const int textCount; // total number of possible inputs a player can select/answer
     bool isActive; // whether the input box is currently active and should be rendered
+    Vector2 scrollWheel;
+    Vector2 scrollOffset;
 } InputBox;
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);

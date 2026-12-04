@@ -125,9 +125,23 @@ void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
 }
 
 bool updateTextBox(TextBox *tb) {
+    if (!tb->isActive) return false;
+
+    float scrollOffsetY;
+    if (IsKeyDown(KEY_LEFT_SHIFT)){
+        scrollOffsetY = 3.0f;
+    } else {
+        scrollOffsetY = 1.0f;
+    }
+
+    tb->scrollWheel = GetMouseWheelMoveV();
     if (IsKeyPressed(KEY_E)) {
         tb->isActive = false; // Deactivate the text box after finishing
         return true; // Finished on this exact frame
+    } else if (IsKeyPressed(KEY_W)){
+        tb->scrollWheel.y += scrollOffsetY;
+    } else if (IsKeyPressed(KEY_S)){
+        tb->scrollWheel.y -= scrollOffsetY;
     }
     return false;
 }
@@ -136,9 +150,8 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
     if (!tb->isActive || text == NULL) return;
 
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
-    Vector2 wheel = GetMouseWheelMoveV();
     Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
-    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ tb->scrollWheel.x, tb->scrollWheel.y }, GetFrameTime());
 
     Clay_BeginLayout();
 
@@ -185,14 +198,35 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
 
 bool updateInputBox(InputBox *ib) {
     if (!ib->isActive || ib->textCount <= 0) return false;
-
-    if (IsKeyPressed(KEY_W)) {
+    
+    float scrollOffsetY;
+    if (IsKeyDown(KEY_LEFT_SHIFT)){
+        scrollOffsetY = 3.0f;
+    } else {
+        scrollOffsetY = 1.0f;
+    }
+    
+    ib->scrollWheel = GetMouseWheelMoveV();
+    if (IsKeyPressed(KEY_A)) {
+        
         ib->i--;
         if (ib->i < 0) ib->i = ib->textCount - 1;
-    } else if (IsKeyPressed(KEY_S)) {
+        ib->scrollWheel.x = 0.0f;
+        ib->scrollWheel.y = 0.0f;
+    } else if (IsKeyPressed(KEY_D)) {
+        
         ib->i++;
+        ib->scrollWheel.x = 0.0f;
+        ib->scrollWheel.y = 0.0f;
         if (ib->i >= ib->textCount) ib->i = 0;
+    } else if (IsKeyPressed(KEY_W)) {
+
+        ib->scrollWheel.y += scrollOffsetY;
+    } else if (IsKeyPressed(KEY_S)) {
+        
+        ib->scrollWheel.y -= scrollOffsetY;
     } else if (IsKeyPressed(KEY_E)) {
+        
         ib->isActive = false;
         ib->i = 0;
         return true; // Input box selection made on this exact frame
@@ -206,9 +240,8 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
     const char *selectedText = TextFormat("%d / %d", ib->i + 1, ib->textCount);
 
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
-    Vector2 wheel = GetMouseWheelMoveV();
     Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
-    Clay_UpdateScrollContainers(true, (Clay_Vector2){ wheel.x, wheel.y }, GetFrameTime());
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ ib->scrollWheel.x, ib->scrollWheel.y }, GetFrameTime());
 
     Clay_BeginLayout();
 

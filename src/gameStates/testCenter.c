@@ -56,25 +56,27 @@ Character npc1 = {
 // At the top of testCenter.c:
 const char *npc1FullText =
     "Hello, I am really happy to see you today!\n\n"
-    "This is the test center level, only meant for the developers to tinker around in. "
-    "Scroll down using your mouse wheel or drag the top edge of this box to read the rest of the message.\n\n"
+    "This is the test center level, only meant for the developers to tinker around in.\n\n"
     "I wish you the best with development. Goodbye!";
 
 TextBox npc1TextBox = {
     // .i = 0,
     // .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
     .isActive = false,
-    .isRead = false
+    .isRead = false,
+    .scrollWheel = { 0.0f, 0.0f }
 };
 const char *npc1InputText[] = {
     "You too!",
     "Thanks!",
-    "I appreciate the information"
+    "I appreciate the information",
+    "lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum "
 };
 InputBox npc1InputBox = {
     .i = 0,
     .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
-    .isActive = false
+    .isActive = false,
+    .scrollWheel = { 0.0f, 0.0f }
 };
 // NPC 1 dialogue END
 
