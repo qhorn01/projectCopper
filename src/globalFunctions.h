@@ -50,10 +50,8 @@ typedef struct {
 } AttackEllipse;
 
 typedef struct {
-     // int i; // index of the dialogue line currently being displayed
-    // const int textCount; // total number of lines in the dialogue
+    int i; // index of next lines of text to be displayed
     bool isActive; // whether the dialogue box is currently active and should be rendered
-    bool isRead; // permanently marks the player read the message
     Vector2 scrollWheel;
     float boxHeight;
     float boxWidth;

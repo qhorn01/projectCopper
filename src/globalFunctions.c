@@ -135,7 +135,7 @@ bool updateTextBox(TextBox *tb, Character *owner) {
     }
 
     tb->scrollWheel = GetMouseWheelMoveV();
-    if (IsKeyPressed(KEY_E)) {
+    if (IsKeyPressed(KEY_SPACE)) {
         tb->isActive = false; // Deactivate the text box after finishing
         return true; // Finished on this exact frame
     } else if (IsKeyPressed(KEY_W)){
@@ -289,10 +289,9 @@ bool updateInputBox(InputBox *ib) {
     } else if (IsKeyPressed(KEY_S)) {
         
         ib->scrollWheel.y -= scrollOffsetY;
-    } else if (IsKeyPressed(KEY_E)) {
+    } else if (IsKeyPressed(KEY_SPACE)) {
         
         ib->isActive = false;
-        ib->i = 0;
         return true; // Input box selection made on this exact frame
     }
     return false;
