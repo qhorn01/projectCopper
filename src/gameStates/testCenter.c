@@ -50,7 +50,9 @@ Character npc1 = {
     .animTimerMax = 0.15f,
 
     .hitboxOffset = { 3.0f, 10.0f },
-    .hitboxSize = { 10.0f, 6.0f }
+    .hitboxSize = { 10.0f, 6.0f },
+
+    .name = "NPC 1"
 };
 // NPC 1 dialogue START
 // At the top of testCenter.c:
@@ -64,7 +66,9 @@ TextBox npc1TextBox = {
     // .textCount = sizeof(npc1Text) / sizeof(npc1Text[0]), // calculates the number of lines in the dialogue by dividing the total size of the array by the size of a single pointer which is 4 bytes on 32-bit systems and 8 bytes on 64-bit systems
     .isActive = false,
     .isRead = false,
-    .scrollWheel = { 0.0f, 0.0f }
+    .scrollWheel = { 0.0f, 0.0f },
+    .boxHeight = 70,
+    .boxWidth = 0
 };
 const char *npc1InputText[] = {
     "You too!",
@@ -76,7 +80,9 @@ InputBox npc1InputBox = {
     .i = 0,
     .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
     .isActive = false,
-    .scrollWheel = { 0.0f, 0.0f }
+    .scrollWheel = { 0.0f, 0.0f },
+    .boxHeight = 70.0f,
+    .boxWidth = 0.0f
 };
 // NPC 1 dialogue END
 
@@ -230,7 +236,7 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
                     npc1InputBox.i = 0;
                 }
             } else if (npc1TextBox.isActive) { // step 2: player presses E to advance the text box
-                if (updateTextBox(&npc1TextBox)) {
+                if (updateTextBox(&npc1TextBox, &npc1)) {
                     npc1InputBox.isActive = true;
                     npc1InputBox.i = 0;
                 }
@@ -248,18 +254,21 @@ void testCenterRender(Vector2 mouse){
         // render characters in order of their Y position to create a layering effect
         if (npc1.health > 0) renderCharacter(&npc1, testCenterSpriteSheet2);
         if (npc2.health > 0) renderCharacter(&npc2, testCenterSpriteSheet2);
-        // determines layering of characters based on their Y position and whether they are colliding with each other
+        
+        // START Player
+        renderCharacter(&player, testCenterSpriteSheet);
+        renderAttackEllipse(&player, &playerAttack);
+        // END Player
+
+        // START determines layering of characters based on their Y position and whether they are colliding with each other        
         // Y-sort so whichever character is lower on screen renders in fronts
         renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         if (npc1.health > 0) DrawRectangleLines(npc1.position.x, npc1.position.y, npc1.width, npc1.height, GetColor(0xff0000ff)); // Draw attack hitbox for debugging
         renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+        // END determining character layering order
 
-        // START Player
-        renderCharacter(&player, testCenterSpriteSheet);
-        renderAttackEllipse(&player, &playerAttack);
-        // END Player
         
     EndMode2D();
 
@@ -273,7 +282,7 @@ void testCenterRender(Vector2 mouse){
     
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
-    renderTextBox(&npc1TextBox, npc1FullText, mainFont, mouse, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    renderTextBox(&npc1TextBox, &npc1, npc1FullText, mainFont, mouse, GetColor(0xffffffff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     renderInputBox(&npc1InputBox, npc1InputText, mainFont, mouse, GetColor(0x40f7aeff), GetColor(0xffffffff), GetColor(0x1f1f1fff));
     // END OF TEXT BOX AND INPUT BOX TB0001
     

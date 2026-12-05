@@ -124,7 +124,7 @@ void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
     }
 }
 
-bool updateTextBox(TextBox *tb) {
+bool updateTextBox(TextBox *tb, Character *owner) {
     if (!tb->isActive) return false;
 
     float scrollOffsetY;
@@ -146,7 +146,7 @@ bool updateTextBox(TextBox *tb) {
     return false;
 }
 
-void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
+void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
     if (!tb->isActive || text == NULL) return;
 
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
@@ -162,33 +162,97 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
             .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
         }
     }) {
-        CLAY(CLAY_ID("DialogueBox"), { // This is the actual dialogue box that contains the text and has a border
+        CLAY(CLAY_ID("DialogueBoxParent"), {
             .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(65) },
-                .padding = { 6, 6, 4, 4 },
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(tb->boxHeight) },
                 .layoutDirection = CLAY_TOP_TO_BOTTOM
             },
-            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
-            .border = {
-                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
-                .width = { 1, 1, 1, 1 }
-            },
-            .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
-        }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
-            Clay_String textToDisplay = {
-                .length = (int32_t)strlen(text), // Calculate the length of the text string
-                .chars = text // Pointer to the text string
-            };
-            CLAY_TEXT( // This is the text element that displays the actual dialogue text
-                textToDisplay,
-                CLAY_TEXT_CONFIG({
-                    .fontId = 0,
-                    .fontSize = 20,
-                    .letterSpacing = 1,
-                    .lineHeight = 0,
-                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
-                })
-            );
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a }
+        }){
+            CLAY(CLAY_ID("NameBox"), { // This is the actual dialogue box that contains the text and has a border
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(20) },
+                        .padding = { 6, 6, 4, 4 },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 0 } // first number is left, second is top, third is right, fourth is bottom
+                    },
+                    .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+                    }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
+                        Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(TextFormat("%s", owner->name)), // Calculate the length of the text string
+                            .chars = TextFormat("%s", owner->name) // Pointer to the text string
+                        };
+                        CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                            textToDisplay,
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 12,
+                                .letterSpacing = 1,
+                                .lineHeight = 0,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                    }
+                    CLAY(CLAY_ID("DialogueBox"), { // This is the actual dialogue box that contains the text and has a border
+                        .layout = {
+                            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                            .padding = { 6, 6, 4, 4 },
+                            .layoutDirection = CLAY_TOP_TO_BOTTOM
+                        },
+                        .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                        .border = {
+                            .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                            .width = { 1, 1, 1, 1 }
+                        },
+                        .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+                    }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
+                        Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(text), // Calculate the length of the text string
+                            .chars = text // Pointer to the text string
+                        };
+                        CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                            textToDisplay,
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 20,
+                                .letterSpacing = 1,
+                                .lineHeight = 0,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                    }
+                    /* CLAY(CLAY_ID("NameBox"), { // This is the actual dialogue box that contains the text and has a border
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(20) },
+                        .padding = { 6, 6, 4, 4 },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 0 } // first number is left, second is top, third is right, fourth is bottom
+                    },
+                    .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
+                    }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
+                        Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(TextFormat("%s", owner->name)), // Calculate the length of the text string
+                            .chars = TextFormat("%s", owner->name) // Pointer to the text string
+                        };
+                        CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                            textToDisplay,
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 12,
+                                .letterSpacing = 1,
+                                .lineHeight = 0,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                    } */
         }
     }
 
@@ -198,7 +262,7 @@ void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Colo
 
 bool updateInputBox(InputBox *ib) {
     if (!ib->isActive || ib->textCount <= 0) return false;
-    
+
     float scrollOffsetY;
     if (IsKeyDown(KEY_LEFT_SHIFT)){
         scrollOffsetY = 3.0f;
@@ -237,8 +301,6 @@ bool updateInputBox(InputBox *ib) {
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
     if (!ib->isActive || ib->i < 0 || ib->i >= ib->textCount || text == NULL) return;
 
-    const char *selectedText = TextFormat("%d / %d", ib->i + 1, ib->textCount);
-
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
     Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
     Clay_UpdateScrollContainers(true, (Clay_Vector2){ ib->scrollWheel.x, ib->scrollWheel.y }, GetFrameTime());
@@ -253,9 +315,9 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
         }
     }) {
         // Shared parent sets the 48px height and outer border for both sections
-        CLAY(CLAY_ID("DialogueBox"), {
+        CLAY(CLAY_ID("DialogueBoxParent"), {
             .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(65) },
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(ib->boxHeight) },
                 .layoutDirection = CLAY_LEFT_TO_RIGHT
             },
             .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
@@ -292,19 +354,30 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                         })
                     );
                 }
-                CLAY(CLAY_ID("DialogueSidePanel"), {
+                CLAY(CLAY_ID("SidePanelParent"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_FIXED(60), CLAY_SIZING_FIXED(ib->boxHeight) },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 0, 1, 1, 1 } // first number is left, second is top, third is right, fourth is bottom
+                    }
+                    }) {
+                    CLAY(CLAY_ID("DialogueSidePanel#ofAnswers"), {
                     .layout = {
                         .sizing = { CLAY_SIZING_FIXED(60), CLAY_SIZING_GROW(0) },
                         .childAlignment = {
                             .x = CLAY_ALIGN_X_CENTER,
-                            .y = CLAY_ALIGN_Y_CENTER
+                            .y = CLAY_ALIGN_Y_BOTTOM
                         }
                     },
                     .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
-                }) {
+                    }) {
                     Clay_String textToDisplay = {
-                        .length = (int32_t)strlen(selectedText), // Calculate the length of the text string
-                        .chars = selectedText // Pointer to the text string
+                        .length = (int32_t)strlen(TextFormat("%d / %d", ib->i + 1, ib->textCount)), // Calculate the length of the text string
+                        .chars = TextFormat("%d / %d", ib->i + 1, ib->textCount) // Pointer to the text string
                     };
                     CLAY_TEXT( // This is the text element that displays the actual dialogue text
                         textToDisplay,
@@ -316,7 +389,33 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                             .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
                         })
                     );
-                }
+                    }
+                    CLAY(CLAY_ID("DialogueSidePanel#ofAnswers"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_FIXED(60), CLAY_SIZING_GROW(0) },
+                        .childAlignment = {
+                            .x = CLAY_ALIGN_X_CENTER,
+                            .y = CLAY_ALIGN_Y_CENTER
+                        }
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    }) {
+                    Clay_String textToDisplay = {
+                        .length = (int32_t)strlen(TextFormat("< >")), // Calculate the length of the text string
+                        .chars = TextFormat("< >") // Pointer to the text string
+                    };
+                    CLAY_TEXT( // This is the text element that displays the actual dialogue text
+                        textToDisplay,
+                        CLAY_TEXT_CONFIG({
+                            .fontId = 0,
+                            .fontSize = 20,
+                            .letterSpacing = 1,
+                            .lineHeight = 0,
+                            .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                        })
+                    );
+                    }
+            }
         }
     }
 

@@ -34,6 +34,8 @@ typedef struct {
     // Custom collision hitbox relative to sprite top-left
     Vector2 hitboxOffset; // x = 3.0f, y = 10.0f
     Vector2 hitboxSize;   // x = 10.0f (width), y = 6.0f (height)
+
+    const char *name;
 } Character; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
 
 typedef struct {
@@ -53,7 +55,8 @@ typedef struct {
     bool isActive; // whether the dialogue box is currently active and should be rendered
     bool isRead; // permanently marks the player read the message
     Vector2 scrollWheel;
-    Vector2 scrollOffset;
+    float boxHeight;
+    float boxWidth;
 } TextBox; // dialogue box that displays text on the screen
 
 typedef struct {
@@ -61,7 +64,8 @@ typedef struct {
     const int textCount; // total number of possible inputs a player can select/answer
     bool isActive; // whether the input box is currently active and should be rendered
     Vector2 scrollWheel;
-    Vector2 scrollOffset;
+    float boxHeight;
+    float boxWidth;
 } InputBox;
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
@@ -74,8 +78,8 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
 void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget);
 void renderAttackEllipse(const Character *owner, const AttackEllipse *attack);
 
-bool updateTextBox(TextBox *tb);
-void renderTextBox(TextBox *tb, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
+bool updateTextBox(TextBox *tb, Character *owner);
+void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
