@@ -17,10 +17,28 @@ typedef enum { // defined in main.c
     TEST_CENTER // for debugging and testing only
 } GameState; // changes different testCenter ex. main menu, rooms, levels, minigames, etc.
 
+typedef enum {
+    LEFT,
+    RIGHT,
+    MIDDLE,
+    TOP,
+    BOTTOM
+} MenuSection;
+
 typedef struct {
-    int i; // index for menu options ex. stats, inventory, options, etc.
-    int iLength; // total amount of menu items inside of menu
-} uiMenu;
+    int leftIndex; // index for menu options ex. stats, inventory, options, etc.
+    int rightIndex; // index for menu options ex. stats, inventory, options, etc.
+    int LeftLength; // total amount of menu items inside of menu
+    int RightLength; // total amount of menu items inside of menu
+    MenuSection section; // section of menu navigation
+    bool isActive;
+} InventoryMenu;
+
+typedef struct {
+    const char *name; // name of the item
+    const char *description; // description of the item
+    int quantity; // quantity of the item
+} InventoryItem;
 
 typedef struct {
     Vector2 position; // x and y position of Character
@@ -72,6 +90,9 @@ typedef struct {
     float boxHeight;
     float boxWidth;
 } InputBox;
+
+void updateInventoryMenu(InventoryMenu *im);
+void renderInventoryMenu(InventoryMenu *im, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 

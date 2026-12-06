@@ -22,6 +22,43 @@ void initClayForFont(Font *font) {
     Clay_SetMeasureTextFunction(Raylib_MeasureText, font);
 }
 
+void updateInventoryMenu(InventoryMenu *im){
+    if (IsKeyPressed(KEY_I)) {
+        im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
+    }
+}
+
+void renderInventoryMenu(InventoryMenu *im, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor){
+if (!im->isActive) return;
+
+    float scrollWheel = GetMouseWheelMove();
+
+    Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
+    Clay_SetPointerState((Clay_Vector2){ mouse.x, mouse.y }, IsMouseButtonDown(MOUSE_BUTTON_LEFT));
+    Clay_UpdateScrollContainers(true, (Clay_Vector2){ scrollWheel, scrollWheel }, GetFrameTime());
+
+    Clay_BeginLayout();
+
+    CLAY(CLAY_ID("InventoryOuterScreen"), { // This is the outermost container that covers the entire screen and allows for scrolling of the dialogue box
+        .layout = {
+            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+            .padding = { 4, 4, 4, 4 },
+            .childAlignment = { .y = CLAY_ALIGN_Y_BOTTOM }
+        }
+    }) {
+        CLAY(CLAY_ID("InventoryBoxParent"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                .layoutDirection = CLAY_TOP_TO_BOTTOM
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a }
+        }){ }
+    }
+
+    Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
+    Clay_Raylib_Render(renderCommands, &font);    
+}
+
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {
     // Prevent division-by-zero crash if texture failed to load or tile dimensions are invalid
     if (tileset.id <= 0 || tileWidth <= 0.0f || tileHeight <= 0.0f) return;
@@ -229,34 +266,6 @@ void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, V
                             })
                         );
                     }
-                    /* CLAY(CLAY_ID("NameBox"), { // This is the actual dialogue box that contains the text and has a border
-                    .layout = {
-                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(20) },
-                        .padding = { 6, 6, 4, 4 },
-                        .layoutDirection = CLAY_TOP_TO_BOTTOM
-                    },
-                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
-                    .border = {
-                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
-                        .width = { 1, 1, 1, 0 } // first number is left, second is top, third is right, fourth is bottom
-                    },
-                    .clip = { .vertical = true, .childOffset = Clay_GetScrollOffset() }
-                    }) { // This is the inner container that holds the text and allows for scrolling if the text exceeds the box size
-                        Clay_String textToDisplay = {
-                            .length = (int32_t)strlen(TextFormat("%s", owner->name)), // Calculate the length of the text string
-                            .chars = TextFormat("%s", owner->name) // Pointer to the text string
-                        };
-                        CLAY_TEXT( // This is the text element that displays the actual dialogue text
-                            textToDisplay,
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .letterSpacing = 1,
-                                .lineHeight = 0,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
-                            })
-                        );
-                    } */
         }
     }
 

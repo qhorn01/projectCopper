@@ -36,6 +36,47 @@ int main()
     RenderTexture2D target = LoadRenderTexture(gameScreenWidth, gameScreenHeight);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);  // Texture scale filter to use
 
+    // Clay initialization
+    Font globalFont = LoadFont("../resources/PressStart2P-Regular.ttf");
+
+    uint64_t clayMemorySize = Clay_MinMemorySize();
+    void *clayMemory = malloc(clayMemorySize);
+    Clay_Arena clayArena = Clay_CreateArenaWithCapacityAndMemory(clayMemorySize, clayMemory);
+    Clay_Initialize(clayArena, (Clay_Dimensions){ 256, 144 }, (Clay_ErrorHandler){ 0 });
+    initClayForFont(&globalFont);
+
+    // global structs
+    InventoryMenu inventoryMenu = {
+        .isActive = false
+    };
+    // player
+    Character player = {
+        .position = { 16.0f, 182.0f },
+        .width = 16.0f,
+        .height = 16.0f,
+        .spriteIndex = { 0.0f, 0.0f },
+        .health = 10,
+
+        .dirX = 0,
+        .dirY = 0,
+        .moveFrameCount = 4,
+        .moveFrameCurrent = 1,
+        .speed = 50.0f,
+        .animTimerMax = 0.15f,
+
+        .hitboxOffset = { 3.0f, 10.0f },
+        .hitboxSize = { 10.0f, 6.0f }
+    };
+    AttackEllipse playerAttack = {
+        .radiusH = 11.0f,
+        .radiusV = 12.0f,
+        .offset = { 8.0f, 8.0f },
+        .showDebug = true,
+        .circleCenter = { 0.0f, 0.0f },
+        .circleRadius = 5.0f,
+        .isAttacking = false
+    };
+
     // instantiations for data types ex. enums and structs
     GameState currentState = TEST_CENTER;
 
@@ -82,17 +123,21 @@ int main()
             }
             previousState = currentState;
         }
-        
         // switches through gamestate logic
-        switch(currentState){
-            case MENU:
-                break;
-            case TEST_CENTER:
-                testCenterLogic(&currentState, virtualMouse);
-                break;
-            default:
-                break;
+        updateInventoryMenu(&inventoryMenu);
+        
+        if (!inventoryMenu.isActive) {
+            switch(currentState){
+                case MENU:
+                    break;
+                case TEST_CENTER:
+                    testCenterLogic(&currentState, &player, &playerAttack, virtualMouse);
+                    break;
+                default:
+                    break;
+            }
         }
+
         // Draw everything in the render texture, note this will not be rendered on screen, yet
         BeginTextureMode(target);
             ClearBackground(BLACK); // Clear the render texture buffer before drawing
@@ -102,11 +147,12 @@ int main()
                 case MENU:
                     break;
                 case TEST_CENTER:
-                    testCenterRender(virtualMouse);
+                    testCenterRender(&player, &playerAttack, virtualMouse);
                     break;
                 default:
                     break;
             }
+            renderInventoryMenu(&inventoryMenu, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
         EndTextureMode();
 
         // Draw
@@ -122,7 +168,8 @@ int main()
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    switch(currentState){ // unloads the current gamestate's textures before closing the program
+    // unloads the current gamestate's textures before closing the program
+    switch(currentState){
         case MENU:
             break;
         case TEST_CENTER:
@@ -131,6 +178,10 @@ int main()
         default:
             break;
     }
+    // unloads global textures
+    UnloadFont(globalFont);
+    free(clayMemory);
+
     UnloadRenderTexture(target);    // Unload render texture
     CloseWindow();                  // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
