@@ -18,6 +18,11 @@ typedef enum { // defined in main.c
 } GameState; // changes different testCenter ex. main menu, rooms, levels, minigames, etc.
 
 typedef struct {
+    int i; // index for menu options ex. stats, inventory, options, etc.
+    int iLength; // total amount of menu items inside of menu
+} uiMenu;
+
+typedef struct {
     Vector2 position; // x and y position of Character
     Vector2 spriteIndex; // x, y index on sprite sheet
     int width; // width of Character
@@ -53,6 +58,7 @@ typedef struct {
     int i; // index of next lines of text to be displayed
     bool isActive; // whether the dialogue box is currently active and should be rendered
     Vector2 scrollWheel;
+    float fontSize;
     float boxHeight;
     float boxWidth;
 } TextBox; // dialogue box that displays text on the screen
@@ -62,6 +68,7 @@ typedef struct {
     const int textCount; // total number of possible inputs a player can select/answer
     bool isActive; // whether the input box is currently active and should be rendered
     Vector2 scrollWheel;
+    float fontSize;
     float boxHeight;
     float boxWidth;
 } InputBox;

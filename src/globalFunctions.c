@@ -171,9 +171,13 @@ void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, V
         }){
             CLAY(CLAY_ID("NameBox"), { // This is the actual dialogue box that contains the text and has a border
                     .layout = {
-                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(20) },
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(15) },
                         .padding = { 6, 6, 4, 4 },
-                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM,
+                        .childAlignment = {
+                        .x = CLAY_ALIGN_X_CENTER,
+                        .y = CLAY_ALIGN_Y_CENTER
+                        }
                     },
                     .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                     .border = {
@@ -190,7 +194,7 @@ void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, V
                             textToDisplay,
                             CLAY_TEXT_CONFIG({
                                 .fontId = 0,
-                                .fontSize = 12,
+                                .fontSize = tb->fontSize,
                                 .letterSpacing = 1,
                                 .lineHeight = 0,
                                 .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -218,7 +222,7 @@ void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, V
                             textToDisplay,
                             CLAY_TEXT_CONFIG({
                                 .fontId = 0,
-                                .fontSize = 20,
+                                .fontSize = tb->fontSize,
                                 .letterSpacing = 1,
                                 .lineHeight = 0,
                                 .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -246,7 +250,7 @@ void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, V
                             textToDisplay,
                             CLAY_TEXT_CONFIG({
                                 .fontId = 0,
-                                .fontSize = 12,
+                                .fontSize = 8,
                                 .letterSpacing = 1,
                                 .lineHeight = 0,
                                 .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -346,7 +350,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                         textToDisplay,
                         CLAY_TEXT_CONFIG({
                             .fontId = 0,
-                            .fontSize = 20,
+                            .fontSize = ib->fontSize,
                             .letterSpacing = 1,
                             .lineHeight = 0,
                             .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -382,7 +386,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                         textToDisplay,
                         CLAY_TEXT_CONFIG({
                             .fontId = 0,
-                            .fontSize = 20,
+                            .fontSize = ib->fontSize,
                             .letterSpacing = 1,
                             .lineHeight = 0,
                             .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
@@ -407,7 +411,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
                         textToDisplay,
                         CLAY_TEXT_CONFIG({
                             .fontId = 0,
-                            .fontSize = 20,
+                            .fontSize = ib->fontSize,
                             .letterSpacing = 1,
                             .lineHeight = 0,
                             .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }

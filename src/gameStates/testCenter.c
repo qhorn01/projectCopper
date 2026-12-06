@@ -66,7 +66,8 @@ TextBox npc1TextBox = {
     .i = 0,
     .isActive = false,
     .scrollWheel = { 0.0f, 0.0f },
-    .boxHeight = 70,
+    .fontSize = 8,
+    .boxHeight = 60,
     .boxWidth = 0
 };
 const char *npc1InputText[] = {
@@ -80,7 +81,8 @@ InputBox npc1InputBox1 = {
     .textCount = sizeof(npc1InputText) / sizeof(npc1InputText[0]),
     .isActive = false,
     .scrollWheel = { 0.0f, 0.0f },
-    .boxHeight = 70.0f,
+    .fontSize = 8,
+    .boxHeight = 40.0f,
     .boxWidth = 0.0f
 };
 const char *npc1FullText2a =
@@ -126,7 +128,7 @@ void initTestCenter(void){
     testCenterSpriteSheet = LoadTexture("assets/tiles/testCenter/testCenterSpriteSheet.png");
     testCenterSpriteSheet2 = LoadTexture("assets/tiles/testCenter/testCenterSpriteSheet2.png");
 
-    mainFont = LoadFont("../assets/PressStart2P-Regular.ttf");
+    mainFont = LoadFont("../resources/PressStart2P-Regular.ttf");
 
     uint64_t clayMemorySize = Clay_MinMemorySize();
     clayMemory = malloc(clayMemorySize);
@@ -226,6 +228,7 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
 
     // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for opening npc1 text box when player is in range and presses E
+    // BRANCH #1
     if (npc1.health > 0 && npc1TextBox.i <= 0) { // only allow interaction if npc1 is alive and text box hasn't been read
         if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
@@ -252,13 +255,10 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
             }
         }
     }
+    // BRANCH #2a
     if (npc1.health > 0 && npc1TextBox.i == 1 && npc1InputBox1.i == 0) { // only allow interaction if npc1 is alive and text box hasn't been read
         if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
-            // Conditional logic for text box and input box
-            // since the first order of the text box is to press E to activate it, 
-            // we need to put that at the bottom of the conditional then the second
-            // step middle, then final step top because we use the E key for all of the selections
             if (npc1TextBox.isActive) { // step 2: player presses E to quit the text box
                 if (updateTextBox(&npc1TextBox, &npc1)) {
                     npc1TextBox.isActive = false;
@@ -268,13 +268,10 @@ void testCenterLogic(GameState *currentState, Vector2 mouse){
             }
         }
     }
+    // BRANCH #2b
     if (npc1.health > 0 && npc1TextBox.i == 2 && npc1InputBox1.i == 1) { // only allow interaction if npc1 is alive and text box hasn't been read
         if (CheckCollisionRecs((Rectangle){ player.position.x, player.position.y, player.width, player.height },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width - 4, npc1.height - 4 })) {
-            // Conditional logic for text box and input box
-            // since the first order of the text box is to press E to activate it, 
-            // we need to put that at the bottom of the conditional then the second
-            // step middle, then final step top because we use the E key for all of the selections
             if (npc1TextBox.isActive) { // step 2: player presses E to quit the text box
                 if (updateTextBox(&npc1TextBox, &npc1)) {
                     npc1TextBox.isActive = false;
@@ -303,7 +300,6 @@ void testCenterRender(Vector2 mouse){
         // Y-sort so whichever character is lower on screen renders in fronts
         renderCharacterOrder(&npc1, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
-        if (npc1.health > 0) DrawRectangleLines(npc1.position.x, npc1.position.y, npc1.width, npc1.height, GetColor(0xff0000ff)); // Draw attack hitbox for debugging
         renderCharacterOrder(&npc2, &player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         // END determining character layering order
