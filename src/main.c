@@ -47,7 +47,11 @@ int main()
 
     // global structs
     InventoryMenu inventoryMenu = {
-        .isActive = false
+        .isActive = false,
+
+        .item1Color = GRAY,
+        .item2Color = GRAY,
+        .item3Color = YELLOW
     };
     // player
     Character player = {

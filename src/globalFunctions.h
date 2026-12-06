@@ -30,6 +30,11 @@ typedef struct {
     int rightIndex; // index for menu options ex. stats, inventory, options, etc.
     int LeftLength; // total amount of menu items inside of menu
     int RightLength; // total amount of menu items inside of menu
+
+    Color item1Color;
+    Color item2Color;
+    Color item3Color;
+
     MenuSection section; // section of menu navigation
     bool isActive;
 } InventoryMenu;
