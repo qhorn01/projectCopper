@@ -52,7 +52,108 @@ if (!im->isActive) return;
                 .layoutDirection = CLAY_TOP_TO_BOTTOM
             },
             .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a }
-        }){ }
+        }){
+            CLAY(CLAY_ID("ItemsBoxParent"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                .layoutDirection = CLAY_LEFT_TO_RIGHT
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+            }){
+                CLAY(CLAY_ID("ItemsBoxList"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .layoutDirection = CLAY_TOP_TO_BOTTOM
+                },
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                    .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                }
+                }){
+                    CLAY(CLAY_ID("Item1"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                    }
+                    }){}
+                    CLAY(CLAY_ID("Item2"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                    }
+                    }){}
+                    CLAY(CLAY_ID("Item3"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                    }
+                    }){}
+                    CLAY(CLAY_ID("footer"), {
+                    .layout = {
+                        .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(12) },
+                        .layoutDirection = CLAY_TOP_TO_BOTTOM,
+                        .childAlignment = {
+                            .x = CLAY_ALIGN_X_LEFT,
+                            .y = CLAY_ALIGN_Y_CENTER
+                        },
+                        .padding = {2, 0, 0, 0 }
+                    },
+                    .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                    .border = {
+                        .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                        .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                    }
+                    }){
+                        CLAY_TEXT(
+                        CLAY_STRING("Page 1"),
+                        CLAY_TEXT_CONFIG({
+                            .fontId = 0,
+                            .fontSize = 8,
+                            .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                        })
+                    );
+                    }
+                }
+                CLAY(CLAY_ID("ItemsBoxOptions"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .layoutDirection = CLAY_LEFT_TO_RIGHT
+                },
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                    .width = { 0, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                }
+                }){}
+            }
+            CLAY(CLAY_ID("DescriptionBox"), {
+            .layout = {
+                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(50) },
+                .layoutDirection = CLAY_TOP_TO_BOTTOM
+            },
+            .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+            .border = {
+                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                    .width = { 1, 1, 0, 1} // first number is left, second is top, third is right, fourth is bottom
+                }
+            }) {}
+        }
     }
 
     Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
