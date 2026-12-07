@@ -26,6 +26,77 @@ void updateInventoryMenu(InventoryMenu *im){
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
+
+    if (im->section == LEFT && im->pageIndex == 0){
+        if (IsKeyPressed(KEY_S)){
+            im->itemsPage1Index++;
+        } else if (IsKeyPressed(KEY_W)){
+            im->itemsPage1Index--;
+        } else if (im->itemsPage1Index > 2) {
+            im->itemsPage1Index = 2;
+            im->itemsPage2Index = 0;
+            im->pageIndex++;
+        } else if (im->itemsPage1Index < 0) {
+            im->itemsPage1Index = 0;
+            im->itemsPage2Index = 2;
+            im->pageIndex++;
+        }
+
+        switch (im->itemsPage1Index){
+        case 0:
+            im->item1Color = YELLOW;
+            im->item2Color = GRAY;
+            im->item3Color = GRAY;
+            break;
+        case 1:
+            im->item1Color = GRAY;
+            im->item2Color = YELLOW;
+            im->item3Color = GRAY;
+            break;
+        case 2:
+            im->item1Color = GRAY;
+            im->item2Color = GRAY;
+            im->item3Color = YELLOW;
+            break;
+        default:
+            break;
+        }
+    }
+    if (im->section == LEFT && im->pageIndex == 1){
+        if (IsKeyPressed(KEY_S)){
+            im->itemsPage2Index++;
+        } else if (IsKeyPressed(KEY_W)){
+            im->itemsPage2Index--;
+        } else if (im->itemsPage2Index > 2) {
+            im->itemsPage2Index = 2;
+            im->itemsPage1Index = 0;
+            im->pageIndex--;
+        } else if (im->itemsPage2Index < 0) {
+            im->itemsPage2Index = 0;
+            im->itemsPage1Index = 2;
+            im->pageIndex--;
+        }
+
+        switch (im->itemsPage2Index){
+        case 0:
+            im->item1Color = YELLOW;
+            im->item2Color = GRAY;
+            im->item3Color = GRAY;
+            break;
+        case 1:
+            im->item1Color = GRAY;
+            im->item2Color = YELLOW;
+            im->item3Color = GRAY;
+            break;
+        case 2:
+            im->item1Color = GRAY;
+            im->item2Color = GRAY;
+            im->item3Color = YELLOW;
+            break;
+        default:
+            break;
+        }
+    }
 }
 
 void renderInventoryMenu(InventoryMenu *im, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor){
@@ -103,8 +174,12 @@ if (!im->isActive) return;
                             }
                         }
                     ){
+                        Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(TextFormat("Page %d", im->pageIndex+1)), // Calculate the length of the text string
+                            .chars = TextFormat("Page %d", im->pageIndex+1) // Pointer to the text string
+                        };
                         CLAY_TEXT(
-                            CLAY_STRING("Page 1"),
+                            textToDisplay,
                             CLAY_TEXT_CONFIG({
                                 .fontId = 0,
                                 .fontSize = 8,

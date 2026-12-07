@@ -26,16 +26,17 @@ typedef enum {
 } MenuSection;
 
 typedef struct {
-    int leftIndex; // index for menu options ex. stats, inventory, options, etc.
-    int rightIndex; // index for menu options ex. stats, inventory, options, etc.
-    int LeftLength; // total amount of menu items inside of menu
-    int RightLength; // total amount of menu items inside of menu
+    MenuSection section; // section of menu navigation
+
+    int pageIndex;
+    int pageIndexLength;
+    int itemsPage1Index;
+    int itemsPage2Index;
 
     Color item1Color;
     Color item2Color;
     Color item3Color;
 
-    MenuSection section; // section of menu navigation
     bool isActive;
 } InventoryMenu;
 
@@ -120,4 +121,4 @@ bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth,
 Rectangle getCharacterHitbox(Character *character);
 bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *characters[], int characterCount);
 
-#endif
+#endif // GLOBAL_FUNCTIONS_H

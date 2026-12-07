@@ -49,9 +49,15 @@ int main()
     InventoryMenu inventoryMenu = {
         .isActive = false,
 
+        .section = LEFT,
+        .pageIndex = 0,
+        .pageIndexLength = 1,
+        .itemsPage1Index = 0,
+        .itemsPage2Index = 0,
+
         .item1Color = GRAY,
         .item2Color = GRAY,
-        .item3Color = YELLOW
+        .item3Color = GRAY
     };
     // player
     Character player = {
