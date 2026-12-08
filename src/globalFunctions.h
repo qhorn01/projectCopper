@@ -28,10 +28,11 @@ typedef enum {
 typedef struct {
     MenuSection section; // section of menu navigation
 
-    int pageIndex;
-    int pageIndexLength;
-    int itemsPage1Index;
-    int itemsPage2Index;
+    int pageIndex; // current page index in the inventory menu
+    int pageIndexLength; // highest zero-based page index
+    int itemsIndex; // index for all items in the inventory, used for navigation and selection
+    int itemsPage1Index; // index for items on the first page of the inventory, used for navigation and selection
+    int itemsPage2Index; // index for items on the second page of the inventory, used for navigation and selection
 
     Color item1Color;
     Color item2Color;

@@ -51,7 +51,8 @@ int main()
 
         .section = LEFT,
         .pageIndex = 0,
-        .pageIndexLength = 1,
+        .pageIndexLength = 2,
+        .itemsIndex = 0,
         .itemsPage1Index = 0,
         .itemsPage2Index = 0,
 

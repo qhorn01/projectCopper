@@ -27,74 +27,41 @@ void updateInventoryMenu(InventoryMenu *im){
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
 
-    if (im->section == LEFT && im->pageIndex == 0){
+    if (im->section == LEFT){
         if (IsKeyPressed(KEY_S)){
-            im->itemsPage1Index++;
-        } else if (IsKeyPressed(KEY_W)){
-            im->itemsPage1Index--;
-        } else if (im->itemsPage1Index > 2) {
-            im->itemsPage1Index = 2;
-            im->itemsPage2Index = 0;
-            im->pageIndex++;
-        } else if (im->itemsPage1Index < 0) {
-            im->itemsPage1Index = 0;
-            im->itemsPage2Index = 2;
-            im->pageIndex++;
+            if (im->itemsIndex > im->pageIndex * 3 + 2){
+                im->itemsIndex = 0;
+            } else {
+                im->itemsIndex++;
+            }
+        }else if (IsKeyPressed(KEY_W)){
+            if (im->itemsIndex < 0){
+                im->itemsIndex = im->pageIndex * 3 + 2;
+            } else {
+                im->itemsIndex--;
+            }
         }
 
-        switch (im->itemsPage1Index){
-        case 0:
-            im->item1Color = YELLOW;
-            im->item2Color = GRAY;
-            im->item3Color = GRAY;
-            break;
-        case 1:
-            im->item1Color = GRAY;
-            im->item2Color = YELLOW;
-            im->item3Color = GRAY;
-            break;
-        case 2:
-            im->item1Color = GRAY;
-            im->item2Color = GRAY;
-            im->item3Color = YELLOW;
-            break;
-        default:
-            break;
-        }
-    }
-    if (im->section == LEFT && im->pageIndex == 1){
-        if (IsKeyPressed(KEY_S)){
-            im->itemsPage2Index++;
-        } else if (IsKeyPressed(KEY_W)){
-            im->itemsPage2Index--;
-        } else if (im->itemsPage2Index > 2) {
-            im->itemsPage2Index = 2;
-            im->itemsPage1Index = 0;
-            im->pageIndex--;
-        } else if (im->itemsPage2Index < 0) {
-            im->itemsPage2Index = 0;
-            im->itemsPage1Index = 2;
-            im->pageIndex--;
+        if (im->itemsIndex >= 0) {
+            im->pageIndex = im->itemsIndex / 3;
         }
 
-        switch (im->itemsPage2Index){
-        case 0:
-            im->item1Color = YELLOW;
-            im->item2Color = GRAY;
-            im->item3Color = GRAY;
-            break;
-        case 1:
-            im->item1Color = GRAY;
-            im->item2Color = YELLOW;
-            im->item3Color = GRAY;
-            break;
-        case 2:
-            im->item1Color = GRAY;
-            im->item2Color = GRAY;
-            im->item3Color = YELLOW;
-            break;
-        default:
-            break;
+        int totalItems = (im->pageIndexLength+1) * 3;
+
+        if (totalItems > 0) {
+            im->itemsIndex %= totalItems; // Wrap the itemsIndex to stay within the valid range of items
+            if (im->itemsIndex < 0) {
+                im->itemsIndex += totalItems;
+            }
+            im->pageIndex = im->itemsIndex / 3;
+        }
+
+        if (im->itemsIndex >= 0) {
+            int selectedItem = im->itemsIndex % 3; // Calculate the selected item index within the current page (0, 1, or 2)
+
+            im->item1Color = selectedItem == 0 ? YELLOW : GRAY;
+            im->item2Color = selectedItem == 1 ? YELLOW : GRAY;
+            im->item3Color = selectedItem == 2 ? YELLOW : GRAY;
         }
     }
 }
@@ -175,8 +142,8 @@ if (!im->isActive) return;
                         }
                     ){
                         Clay_String textToDisplay = {
-                            .length = (int32_t)strlen(TextFormat("Page %d", im->pageIndex+1)), // Calculate the length of the text string
-                            .chars = TextFormat("Page %d", im->pageIndex+1) // Pointer to the text string
+                            .length = (int32_t)strlen(TextFormat("Page %d, %d", im->pageIndex+1, im->itemsIndex + 1)), // Calculate the length of the text string
+                            .chars = TextFormat("Page %d, %d", im->pageIndex+1, im->itemsIndex + 1) // Pointer to the text string
                         };
                         CLAY_TEXT(
                             textToDisplay,
