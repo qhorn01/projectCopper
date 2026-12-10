@@ -52,13 +52,20 @@ int main()
         .section = LEFT,
         .pageIndex = 0,
         .pageIndexLength = 2,
+        .itemsPerPage = 3,
         .itemsIndex = 0,
         .itemsPage1Index = 0,
         .itemsPage2Index = 0,
 
+        .optionsIndex = 0,
+
         .item1Color = GRAY,
         .item2Color = GRAY,
-        .item3Color = GRAY
+        .item3Color = GRAY,
+
+        .option1Color = GRAY,
+        .option2Color = GRAY,
+        .option3Color = GRAY
     };
     // player
     Character player = {
@@ -164,6 +171,10 @@ int main()
                     break;
             }
             renderInventoryMenu(&inventoryMenu, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
+            
+            // misc debugging
+            // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
+        
         EndTextureMode();
 
         // Draw

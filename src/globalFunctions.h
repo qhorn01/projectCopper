@@ -30,13 +30,20 @@ typedef struct {
 
     int pageIndex; // current page index in the inventory menu
     int pageIndexLength; // highest zero-based page index
+    int itemsPerPage; // how many items appear per page
     int itemsIndex; // index for all items in the inventory, used for navigation and selection
     int itemsPage1Index; // index for items on the first page of the inventory, used for navigation and selection
     int itemsPage2Index; // index for items on the second page of the inventory, used for navigation and selection
 
+    int optionsIndex;
+
     Color item1Color;
     Color item2Color;
     Color item3Color;
+
+    Color option1Color;
+    Color option2Color;
+    Color option3Color;
 
     bool isActive;
 } InventoryMenu;

@@ -27,47 +27,94 @@ void updateInventoryMenu(InventoryMenu *im){
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
 
-    if (im->section == LEFT){
-        if (IsKeyPressed(KEY_S)){
-            if (im->itemsIndex > im->pageIndex * 3 + 2){
-                im->itemsIndex = 0;
-            } else {
-                im->itemsIndex++;
+    if (im->isActive){
+        if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_A)){
+            if (im->section == LEFT){
+                im->section = RIGHT;
+            } else if (im->section == RIGHT){
+                im->section = LEFT;
+            } 
+        }
+
+        if (im->section == LEFT){
+                if (IsKeyPressed(KEY_S)){
+                    if (im->itemsIndex > im->pageIndex * im->itemsPerPage + im->itemsPerPage - 1){
+                        im->itemsIndex = 0;
+                    } else {
+                        im->itemsIndex++;
+                    }
+                }else if (IsKeyPressed(KEY_W)){
+                    if (im->itemsIndex < 0){
+                        im->itemsIndex = im->pageIndex * im->itemsPerPage + im->itemsPerPage - 1;
+                    } else {
+                        im->itemsIndex--;
+                    }
+                }
+
+                if (im->itemsIndex >= 0) {
+                    im->pageIndex = im->itemsIndex / im->itemsPerPage;
+                }
+
+                int totalItems = (im->pageIndexLength+1) * im->itemsPerPage;
+
+                if (totalItems > 0) {
+                    im->itemsIndex %= totalItems; // Wrap the itemsIndex to stay within the valid range of items
+                    if (im->itemsIndex < 0) {
+                        im->itemsIndex += totalItems;
+                    }
+                    im->pageIndex = im->itemsIndex / im->itemsPerPage;
+                }
+
+                if (im->itemsIndex >= 0 && im->optionsIndex >= 0) {
+                    int selectedItem = im->itemsIndex % im->itemsPerPage; // Calculate the selected item index within the current page (0, 1, or 2)
+                    int selectedOption = im->optionsIndex % 3; // Calculate the selected option index within the options (0, 1, or 2)
+
+                    im->item1Color = selectedItem == 0 ? GREEN : GRAY;
+                    im->item2Color = selectedItem == 1 ? GREEN : GRAY;
+                    im->item3Color = selectedItem == 2 ? GREEN : GRAY;
+                    
+                    im->option1Color = selectedOption == 0 ? YELLOW : GRAY;
+                    im->option2Color = selectedOption == 1 ? YELLOW : GRAY;
+                    im->option3Color = selectedOption == 2 ? YELLOW : GRAY;
+                }
             }
-        }else if (IsKeyPressed(KEY_W)){
-            if (im->itemsIndex < 0){
-                im->itemsIndex = im->pageIndex * 3 + 2;
-            } else {
-                im->itemsIndex--;
+            if (im->section == RIGHT){
+                if (IsKeyPressed(KEY_S)){
+                    if (im->optionsIndex > 1){
+                        im->optionsIndex = 0;
+                    } else {
+                        im->optionsIndex++;
+                    }
+                }else if (IsKeyPressed(KEY_W)){
+                    if (im->optionsIndex < 1){
+                        im->optionsIndex = 2;
+                    } else {
+                        im->optionsIndex--;
+                    }
+                }
+
+                if (im->itemsIndex >= 0 && im->optionsIndex >= 0) {
+                    int selectedItem = im->itemsIndex % im->itemsPerPage; // Calculate the selected item index within the current page (0, 1, or 2)
+                    int selectedOption = im->optionsIndex % 3; // Calculate the selected option index within the options (0, 1, or 2)
+
+                    im->item1Color = selectedItem == 0 ? YELLOW : GRAY;
+                    im->item2Color = selectedItem == 1 ? YELLOW : GRAY;
+                    im->item3Color = selectedItem == 2 ? YELLOW : GRAY;
+
+                    im->option1Color = selectedOption == 0 ? GREEN : GRAY;
+                    im->option2Color = selectedOption == 1 ? GREEN : GRAY;
+                    im->option3Color = selectedOption == 2 ? GREEN : GRAY;
+                }
             }
-        }
-
-        if (im->itemsIndex >= 0) {
-            im->pageIndex = im->itemsIndex / 3;
-        }
-
-        int totalItems = (im->pageIndexLength+1) * 3;
-
-        if (totalItems > 0) {
-            im->itemsIndex %= totalItems; // Wrap the itemsIndex to stay within the valid range of items
-            if (im->itemsIndex < 0) {
-                im->itemsIndex += totalItems;
-            }
-            im->pageIndex = im->itemsIndex / 3;
-        }
-
-        if (im->itemsIndex >= 0) {
-            int selectedItem = im->itemsIndex % 3; // Calculate the selected item index within the current page (0, 1, or 2)
-
-            im->item1Color = selectedItem == 0 ? YELLOW : GRAY;
-            im->item2Color = selectedItem == 1 ? YELLOW : GRAY;
-            im->item3Color = selectedItem == 2 ? YELLOW : GRAY;
-        }
     }
+    
 }
 
 void renderInventoryMenu(InventoryMenu *im, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor){
 if (!im->isActive) return;
+
+    char pageText[64];
+    snprintf(pageText, sizeof(pageText), "Page %d, %d", im->pageIndex + 1, im->itemsIndex + 1);
 
     float scrollWheel = GetMouseWheelMove();
 
@@ -141,9 +188,9 @@ if (!im->isActive) return;
                             }
                         }
                     ){
-                        Clay_String textToDisplay = {
-                            .length = (int32_t)strlen(TextFormat("Page %d, %d", im->pageIndex+1, im->itemsIndex + 1)), // Calculate the length of the text string
-                            .chars = TextFormat("Page %d, %d", im->pageIndex+1, im->itemsIndex + 1) // Pointer to the text string
+                       Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(pageText),
+                            .chars = pageText
                         };
                         CLAY_TEXT(
                             textToDisplay,
@@ -214,29 +261,103 @@ if (!im->isActive) return;
                     }
                     }){}
                 }
-                CLAY(CLAY_ID("ItemsBoxOptions"), {
-                .layout = {
-                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                    .layoutDirection = CLAY_LEFT_TO_RIGHT
-                },
-                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
-                .border = {
-                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
-                    .width = { 0, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
-                }
-                }){}
-            }
-            CLAY(CLAY_ID("DescriptionBox"), {
+            CLAY(CLAY_ID("ItemsBoxOptionsParent"), {
             .layout = {
-                .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(50) },
-                .layoutDirection = CLAY_TOP_TO_BOTTOM
+                .sizing = { CLAY_SIZING_FIXED(80), CLAY_SIZING_GROW(0) },
+                .layoutDirection = CLAY_TOP_TO_BOTTOM,
+                .padding = { 1, 2, 2, 3 }
             },
             .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
             .border = {
-                    .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
-                    .width = { 1, 1, 0, 1} // first number is left, second is top, third is right, fourth is bottom
+                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                .width = { 0, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+            }
+            }){
+                CLAY(CLAY_ID("ItemsBoxOption1"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .padding = { 1, 1, 1, 1 },
+                    .childAlignment = {
+                        .x = CLAY_ALIGN_X_CENTER,
+                        .y = CLAY_ALIGN_Y_CENTER
+                    }
+                },
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { im->option1Color.r, im->option1Color.g, im->option1Color.b, im->option1Color.a },
+                    .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
                 }
-            }) {}
+                }){
+                    CLAY_TEXT(
+                            CLAY_STRING("USE"),
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 8,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                }
+                CLAY(CLAY_ID("ItemsBoxOption2"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .padding = { 1, 1, 1, 1 },
+                    .childAlignment = {
+                        .x = CLAY_ALIGN_X_CENTER,
+                        .y = CLAY_ALIGN_Y_CENTER
+                    }
+                },
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { im->option2Color.r, im->option2Color.g, im->option2Color.b, im->option2Color.a },
+                    .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                }
+                }){
+                    CLAY_TEXT(
+                            CLAY_STRING("REMOVE"),
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 8,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                }
+                CLAY(CLAY_ID("ItemsBoxOption3"), {
+                .layout = {
+                    .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                    .padding = { 1, 1, 1, 1 },
+                    .childAlignment = {
+                        .x = CLAY_ALIGN_X_CENTER,
+                        .y = CLAY_ALIGN_Y_CENTER
+                    }
+                },
+                .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                .border = {
+                    .color = { im->option3Color.r, im->option3Color.g, im->option3Color.b, im->option3Color.a },
+                    .width = { 1, 1, 1, 1} // first number is left, second is top, third is right, fourth is bottom
+                }
+                }){
+                    CLAY_TEXT(
+                            CLAY_STRING("GIVE"),
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 8,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                            })
+                        );
+                }
+                }
+            }
+        CLAY(CLAY_ID("DescriptionBox"), {
+        .layout = {
+            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(50) },
+            .layoutDirection = CLAY_TOP_TO_BOTTOM
+        },
+        .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+        .border = {
+                .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
+                .width = { 1, 1, 0, 1} // first number is left, second is top, third is right, fourth is bottom
+            }
+        }) {}
         }
     }
 
