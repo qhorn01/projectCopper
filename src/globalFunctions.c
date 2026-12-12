@@ -132,6 +132,8 @@ char item1qty[64];
 char item2qty[64];
 char item3qty[64];
 
+char itemDesc[64*3];
+
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor){
 if (!im->isActive) return;
 
@@ -145,6 +147,8 @@ if (!im->isActive) return;
     snprintf(item1qty, sizeof(item1qty), "%d", items[im->pageIndex * im->itemsPerPage].quantity);
     snprintf(item2qty, sizeof(item2qty), "%d", items[im->pageIndex * im->itemsPerPage + 1].quantity);
     snprintf(item3qty, sizeof(item3qty), "%d", items[im->pageIndex * im->itemsPerPage + 2].quantity);
+
+    snprintf(itemDesc, sizeof(itemDesc), "%s", items[im->itemsIndex].description);
 
     float scrollWheel = GetMouseWheelMove();
 
@@ -545,14 +549,32 @@ if (!im->isActive) return;
         CLAY(CLAY_ID("DescriptionBox"), {
         .layout = {
             .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(50) },
-            .layoutDirection = CLAY_TOP_TO_BOTTOM
+            .layoutDirection = CLAY_TOP_TO_BOTTOM,
+            .padding = { 2, 2, 2, 2 },
+            .childAlignment = {
+                        .x = CLAY_ALIGN_X_LEFT,
+                        .y = CLAY_ALIGN_Y_TOP
+                        }
         },
         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
         .border = {
                 .color = { outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a },
                 .width = { 1, 1, 0, 1} // first number is left, second is top, third is right, fourth is bottom
             }
-        }) {}
+        }) {
+            Clay_String textToDisplay = {
+            .length = (int32_t)strlen(itemDesc),
+            .chars = itemDesc
+            };
+            CLAY_TEXT(
+                textToDisplay,
+                CLAY_TEXT_CONFIG({
+                    .fontId = 0,
+                    .fontSize = 8,
+                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                })
+            );
+        }
         }
     }
 

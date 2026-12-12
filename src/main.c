@@ -71,14 +71,14 @@ int main()
     };
 
     InventoryItem inventoryItems[9] = {
-        { .name = "Health Pack 1", .description = "Restores 1 health point", .quantity = 3, .inUse = false },
+        { .name = "Health Pack 1", .description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit Lorem ipsum dolor sit amet, consectetur adipiscing elit Lorem ipsum dolor sit amet, consectetur adipiscing elit ", .quantity = 3, .inUse = false },
         { .name = "Health Pack 2", .description = "Restores 2 health points", .quantity = 2, .inUse = false },
         { .name = "Health Pack 3", .description = "Restores 3 health points", .quantity = 1, .inUse = false },
         { .name = "Health Pack 4", .description = "Restores 4 health points", .quantity = 1, .inUse = false },
         { .name = "Health Pack 5", .description = "Restores 5 health points", .quantity = 1, .inUse = false },
         { .name = "Health Pack 6", .description = "Restores 6 health points", .quantity = 1, .inUse = false },
         { .name = "Health Pack 7", .description = "Restores 7 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 8", .description = "Restores 8 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 8", .description = "Restores 8 health points", .quantity = 8, .inUse = false },
         { .name = "Health Pack 9", .description = "Restores 9 health points", .quantity = 1, .inUse = false }
     };
 
