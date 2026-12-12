@@ -22,6 +22,12 @@ void initClayForFont(Font *font) {
     Clay_SetMeasureTextFunction(Raylib_MeasureText, font);
 }
 
+void itemUse(InventoryItem items[], Character *player, int itemIndex){
+    if (itemIndex == 0){
+        player->health += items[itemIndex].statChange1;
+    }
+}
+
 void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"

@@ -71,7 +71,7 @@ int main()
     };
 
     InventoryItem inventoryItems[9] = {
-        { .name = "Health Pack 1", .description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit Lorem ipsum dolor sit amet, consectetur adipiscing elit Lorem ipsum dolor sit amet, consectetur adipiscing elit ", .quantity = 3, .inUse = false },
+        { .name = "Health Pack 1", .description = "Lorem ipsum dolor sit amet", .quantity = 3, .statChange1 = 1, .inUse = false },
         { .name = "Health Pack 2", .description = "Restores 2 health points", .quantity = 2, .inUse = false },
         { .name = "Health Pack 3", .description = "Restores 3 health points", .quantity = 1, .inUse = false },
         { .name = "Health Pack 4", .description = "Restores 4 health points", .quantity = 1, .inUse = false },
@@ -174,7 +174,6 @@ int main()
         // Draw everything in the render texture, note this will not be rendered on screen, yet
         BeginTextureMode(target);
             ClearBackground(BLACK); // Clear the render texture buffer before drawing
-
             // switches through gamestate rendering
             switch(currentState){
                 case MENU:
