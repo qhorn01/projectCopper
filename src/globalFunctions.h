@@ -52,6 +52,7 @@ typedef struct {
     const char *name; // name of the item
     const char *description; // description of the item
     int quantity; // quantity of the item
+    bool inUse; // whether the item is currently in use or equipped
 } InventoryItem;
 
 typedef struct {
