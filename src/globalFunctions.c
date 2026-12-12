@@ -33,7 +33,7 @@ void updateInventoryMenu(InventoryMenu *im){
                 im->section = RIGHT;
             } else if (im->section == RIGHT){
                 im->section = LEFT;
-            } 
+            }
         }
 
         if (im->section == LEFT){
@@ -227,21 +227,58 @@ if (!im->isActive) return;
                         );
                         }
                     }
-                    CLAY(CLAY_ID("Item1"), {
+                    CLAY(CLAY_ID("Item1PARENT"), {
                     .layout = {
                         .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                        .layoutDirection = CLAY_LEFT_TO_RIGHT
                     },
                     .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                     .border = {
                         .color = { im->item1Color.r, im->item1Color.g, im->item1Color.b, im->item1Color.a },
                         .width = { 2, 2, 1, 1} // first number is left, second is right, third is top, fourth is bottom
                     }
-                    }){}
+                    }){
+                        CLAY(CLAY_ID("Item1Name"), {
+                        .layout = {
+                            .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                        },
+                        .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                        .border = {
+                            .color = { im->item1Color.r, im->item1Color.g, im->item1Color.b, im->item1Color.a },
+                            .width = { 0, 1, 0, 0} // first number is left, second is right, third is top, fourth is bottom
+                        }
+                        }){
+                            CLAY_TEXT(
+                            CLAY_STRING("item name"),
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 8,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
+                            })
+                        );
+                        }
+                       CLAY(CLAY_ID("Item1Qty"), {
+                        .layout = {
+                            .sizing = { CLAY_SIZING_FIXED(30), CLAY_SIZING_GROW(0) },
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                        },
+                        .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
+                        }){
+                            CLAY_TEXT(
+                            CLAY_STRING("1"),
+                            CLAY_TEXT_CONFIG({
+                                .fontId = 0,
+                                .fontSize = 8,
+                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
+                            })
+                        );
+                        }
+                    }
                     CLAY(CLAY_ID("Item2"), {
                     .layout = {
                         .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                        .layoutDirection = CLAY_LEFT_TO_RIGHT
                     },
                     .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                     .border = {
@@ -252,7 +289,7 @@ if (!im->isActive) return;
                     CLAY(CLAY_ID("Item3"), {
                     .layout = {
                         .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                        .layoutDirection = CLAY_TOP_TO_BOTTOM
+                        .layoutDirection = CLAY_LEFT_TO_RIGHT
                     },
                     .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                     .border = {

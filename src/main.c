@@ -46,6 +46,8 @@ int main()
     initClayForFont(&globalFont);
 
     // global structs
+    
+    // Inventory stuff
     InventoryMenu inventoryMenu = {
         .isActive = false,
 
@@ -67,13 +69,26 @@ int main()
         .option2Color = GRAY,
         .option3Color = GRAY
     };
+
+    InventoryItem inventoryItems[9] = {
+        { .name = "Health Pack 1", .description = "Restores 1 health point", .quantity = 3, .inUse = false },
+        { .name = "Health Pack 2", .description = "Restores 2 health points", .quantity = 2, .inUse = false },
+        { .name = "Health Pack 3", .description = "Restores 3 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 4", .description = "Restores 4 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 5", .description = "Restores 5 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 6", .description = "Restores 6 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 7", .description = "Restores 7 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 8", .description = "Restores 8 health points", .quantity = 1, .inUse = false },
+        { .name = "Health Pack 9", .description = "Restores 9 health points", .quantity = 1, .inUse = false }
+    };
+
     // player
     Character player = {
         .position = { 16.0f, 182.0f },
         .width = 16.0f,
         .height = 16.0f,
         .spriteIndex = { 0.0f, 0.0f },
-        .health = 10,
+        .health = 1,
 
         .dirX = 0,
         .dirY = 0,
