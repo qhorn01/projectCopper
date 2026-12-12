@@ -157,7 +157,7 @@ int main()
             previousState = currentState;
         }
         // switches through gamestate logic
-        updateInventoryMenu(&inventoryMenu);
+        updateInventoryMenu(&inventoryMenu, inventoryItems);
         
         if (!inventoryMenu.isActive) {
             switch(currentState){
@@ -185,7 +185,7 @@ int main()
                 default:
                     break;
             }
-            renderInventoryMenu(&inventoryMenu, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
+            renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             
             // misc debugging
             // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);

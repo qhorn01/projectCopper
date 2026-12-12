@@ -106,8 +106,8 @@ typedef struct {
     float boxWidth;
 } InputBox;
 
-void updateInventoryMenu(InventoryMenu *im);
-void renderInventoryMenu(InventoryMenu *im, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
+void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]);
+void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 

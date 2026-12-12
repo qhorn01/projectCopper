@@ -22,11 +22,12 @@ void initClayForFont(Font *font) {
     Clay_SetMeasureTextFunction(Raylib_MeasureText, font);
 }
 
-void updateInventoryMenu(InventoryMenu *im){
+void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
 
+    // determines if you are selecting an item or what to do with an item
     if (im->isActive){
         if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_A)){
             if (im->section == LEFT){
@@ -36,6 +37,7 @@ void updateInventoryMenu(InventoryMenu *im){
             }
         }
 
+        // Items section | updates the selected item/page index based on key presses
         if (im->section == LEFT){
                 if (IsKeyPressed(KEY_S)){
                     if (im->itemsIndex > im->pageIndex * im->itemsPerPage + im->itemsPerPage - 1){
@@ -78,6 +80,7 @@ void updateInventoryMenu(InventoryMenu *im){
                     im->option3Color = selectedOption == 2 ? YELLOW : GRAY;
                 }
             }
+            // Options section | use, remove, give
             if (im->section == RIGHT){
                 if (IsKeyPressed(KEY_S)){
                     if (im->optionsIndex > 1){
@@ -90,6 +93,14 @@ void updateInventoryMenu(InventoryMenu *im){
                         im->optionsIndex = 2;
                     } else {
                         im->optionsIndex--;
+                    }
+                } else if (IsKeyPressed(KEY_SPACE)){ // uses item and decreases the quantity when used by one
+                    if (im->optionsIndex == 0) {
+                        if (items[im->itemsIndex].quantity <= 0){
+                            items[im->itemsIndex].quantity = 0;
+                        } else {
+                            items[im->itemsIndex].quantity--;
+                        }
                     }
                 }
 
@@ -110,14 +121,30 @@ void updateInventoryMenu(InventoryMenu *im){
     
 }
 
+// chars for clay text
+char pageText[64];
+
+char item1NameText[64];
+char item2NameText[64];
+char item3NameText[64];
+
+char item1qty[64];
+char item2qty[64];
+char item3qty[64];
+
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor){
 if (!im->isActive) return;
 
-    char pageText[64];
+    // uses chars to then use in clay
     snprintf(pageText, sizeof(pageText), "Page %d, %d", im->pageIndex + 1, im->itemsIndex + 1); // keeps track of what page you are on
+    
+    snprintf(item1NameText, sizeof(item1NameText), "%s", items[im->pageIndex * im->itemsPerPage].name);
+    snprintf(item2NameText, sizeof(item2NameText), "%s", items[im->pageIndex * im->itemsPerPage + 1].name);
+    snprintf(item3NameText, sizeof(item3NameText), "%s", items[im->pageIndex * im->itemsPerPage + 2].name);
 
-    char item1NameText[64];
-    snprintf(item1NameText, sizeof(item1NameText), "%s", items[(im->pageIndex - 1)].name);
+    snprintf(item1qty, sizeof(item1qty), "%d", items[im->pageIndex * im->itemsPerPage].quantity);
+    snprintf(item2qty, sizeof(item2qty), "%d", items[im->pageIndex * im->itemsPerPage + 1].quantity);
+    snprintf(item3qty, sizeof(item3qty), "%d", items[im->pageIndex * im->itemsPerPage + 2].quantity);
 
     float scrollWheel = GetMouseWheelMove();
 
@@ -244,7 +271,12 @@ if (!im->isActive) return;
                         CLAY(CLAY_ID("Item1Name"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_LEFT,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         .border = {
@@ -252,30 +284,43 @@ if (!im->isActive) return;
                             .width = { 0, 1, 0, 0} // first number is left, second is right, third is top, fourth is bottom
                         }
                         }){
+                            Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item1NameText),
+                            .chars = item1NameText
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("item name"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            );
                         }
                        CLAY(CLAY_ID("Item1Qty"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_FIXED(30), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_CENTER,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         }){
+                           Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item1qty),
+                            .chars = item1qty
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("1"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            ); 
                         }
                     }
                     CLAY(CLAY_ID("Item2PARENT"), {
@@ -292,7 +337,12 @@ if (!im->isActive) return;
                         CLAY(CLAY_ID("Item2Name"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_LEFT,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         .border = {
@@ -300,30 +350,43 @@ if (!im->isActive) return;
                             .width = { 0, 1, 0, 0} // first number is left, second is right, third is top, fourth is bottom
                         }
                         }){
+                            Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item2NameText),
+                            .chars = item2NameText
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("item name"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            );
                         }
                        CLAY(CLAY_ID("Item2Qty"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_FIXED(30), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_CENTER,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         }){
+                            Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item2qty),
+                            .chars = item2qty
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("1"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            );
                         }
                     }
                     CLAY(CLAY_ID("Item3PARENT"), {
@@ -340,7 +403,12 @@ if (!im->isActive) return;
                         CLAY(CLAY_ID("Item3Name"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_LEFT,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         .border = {
@@ -348,30 +416,43 @@ if (!im->isActive) return;
                             .width = { 0, 1, 0, 0} // first number is left, second is right, third is top, fourth is bottom
                         }
                         }){
+                            Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item3NameText),
+                            .chars = item3NameText
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("item name"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            );
                         }
                        CLAY(CLAY_ID("Item3Qty"), {
                         .layout = {
                             .sizing = { CLAY_SIZING_FIXED(30), CLAY_SIZING_GROW(0) },
-                            .layoutDirection = CLAY_LEFT_TO_RIGHT
+                            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+                            .padding = { 4, 4, 2, 2 }, // left, right, top, bottom
+                            .childAlignment = {
+                                .x = CLAY_ALIGN_X_CENTER,
+                                .y = CLAY_ALIGN_Y_CENTER
+                            }
                         },
                         .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
                         }){
+                            Clay_String textToDisplay = {
+                            .length = (int32_t)strlen(item3qty),
+                            .chars = item3qty
+                            };
                             CLAY_TEXT(
-                            CLAY_STRING("1"),
-                            CLAY_TEXT_CONFIG({
-                                .fontId = 0,
-                                .fontSize = 8,
-                                .textColor = { textColor.r, textColor.g, textColor.b, textColor.a },
-                            })
-                        );
+                                textToDisplay,
+                                CLAY_TEXT_CONFIG({
+                                    .fontId = 0,
+                                    .fontSize = 8,
+                                    .textColor = { textColor.r, textColor.g, textColor.b, textColor.a }
+                                })
+                            );
                         }
                     }
                 }
@@ -379,7 +460,7 @@ if (!im->isActive) return;
             .layout = {
                 .sizing = { CLAY_SIZING_FIXED(80), CLAY_SIZING_GROW(0) },
                 .layoutDirection = CLAY_TOP_TO_BOTTOM,
-                .padding = { 1, 2, 2, 3 }
+                .padding = { 0, 1, 1, 1 }
             },
             .backgroundColor = { backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a },
             .border = {
