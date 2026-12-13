@@ -81,7 +81,7 @@ typedef struct {
     Vector2 hitboxSize;   // x = 10.0f (width), y = 6.0f (height)
 
     const char *name;
-} Character; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
+} Sprite; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
 
 typedef struct {
     float radiusH;        // Horizontal radius of the ellipse (e.g., 14.0f)
@@ -113,29 +113,29 @@ typedef struct {
     float boxWidth;
 } InputBox;
 
-void itemUse(InventoryItem items[], Character *player, int itemIndex);
-void updateInventoryMenu(InventoryMenu *im, Character *player, InventoryItem items[]);
+void itemUse(InventoryItem items[], Sprite *player, int itemIndex);
+void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]);
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 
-void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
-void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount);
-void renderCharacter(Character *Character, Texture2D spriteSheet);
-void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
+void moveCharacter(Sprite *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount);
+void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount);
+void renderCharacter(Sprite *Character, Texture2D spriteSheet);
+void renderCharacterOrder(Sprite *character, Sprite *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
-void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget);
-void renderAttackEllipse(const Character *owner, const AttackEllipse *attack);
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget);
+void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack);
 
-bool updateTextBox(TextBox *tb, Character *owner);
-void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
+bool updateTextBox(TextBox *tb, Sprite *owner);
+void renderTextBox(TextBox *tb, Sprite *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
-void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
+void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 
 bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
-Rectangle getCharacterHitbox(Character *character);
-bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *characters[], int characterCount);
+Rectangle getCharacterHitbox(Sprite *character);
+bool checkCharacterCollision(Rectangle hitbox, Sprite *self, Sprite *characters[], int characterCount);
 
 #endif // GLOBAL_FUNCTIONS_H

@@ -83,7 +83,7 @@ int main()
     };
 
     // player
-    Character player = {
+    Sprite player = {
         .position = { 16.0f, 182.0f },
         .width = 16.0f,
         .height = 16.0f,
@@ -171,7 +171,6 @@ int main()
                     break;
             }
         }
-
         // Draw everything in the render texture, note this will not be rendered on screen, yet
         BeginTextureMode(target);
             ClearBackground(BLACK); // Clear the render texture buffer before drawing

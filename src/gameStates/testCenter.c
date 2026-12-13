@@ -6,7 +6,7 @@
 #include "../globalFunctions.h"
 
 
-Character npc1 = {
+Sprite npc1 = {
     .position = { 16.0f, 160.0f },
     .width = 16.0f,
     .height = 16.0f,
@@ -62,7 +62,7 @@ const char *npc1FullText2b =
     "You selected option 2, 3, or 4!";
 // NPC 1 dialogue END
 
-Character npc2 = {
+Sprite npc2 = {
     .position = { 200.0f, 192.0f },
     .width = 16.0f,
     .height = 16.0f,
@@ -157,8 +157,8 @@ int testCenterTileMap[MAP_WIDTH * MAP_HEIGHT] = {
 const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
-void testCenterLogic(GameState *currentState, Character *player, AttackEllipse *playerAttack, Vector2 mouse){ 
-    Character *testCenterCharacters[] = { player, &npc1, &npc2 };
+void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Vector2 mouse){ 
+    Sprite *testCenterCharacters[] = { player, &npc1, &npc2 };
     const int testCenterCharacterCount = sizeof(testCenterCharacters) / sizeof(testCenterCharacters[0]);
 
     if (!npc1TextBox.isActive && !npc1InputBox1.isActive) {
@@ -251,7 +251,7 @@ void testCenterLogic(GameState *currentState, Character *player, AttackEllipse *
     // END OF TEXT BOX AND INPUT BOX TB0001
 }
 
-void testCenterRender(Character *player, AttackEllipse *playerAttack, Vector2 mouse){
+void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render characters in order of their Y position to create a layering effect

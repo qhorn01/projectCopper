@@ -22,7 +22,7 @@ void initClayForFont(Font *font) {
     Clay_SetMeasureTextFunction(Raylib_MeasureText, font);
 }
 
-void itemUse(InventoryItem items[], Character *player, int itemIndex){
+void itemUse(InventoryItem items[], Sprite *player, int itemIndex){
     switch (itemIndex) {
         case 0:
             player->health += items[itemIndex].statChange1;
@@ -32,7 +32,7 @@ void itemUse(InventoryItem items[], Character *player, int itemIndex){
     }
 }
 
-void updateInventoryMenu(InventoryMenu *im, Character *player, InventoryItem items[]) {
+void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
@@ -686,7 +686,7 @@ void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float
     }
 }
 
-void renderCharacter(Character *character, Texture2D spriteSheet){ // renders Character to screen
+void renderCharacter(Sprite *character, Texture2D spriteSheet){ // renders Character to screen
     if (spriteSheet.id <= 0 || character->health <= 0) return; // Prevent division-by-zero crash if texture failed to load
     DrawTextureRec(spriteSheet, 
                     (Rectangle){ 
@@ -698,7 +698,7 @@ void renderCharacter(Character *character, Texture2D spriteSheet){ // renders Ch
                         WHITE);
 }
 
-void renderCharacterOrder(Character *character, Character *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
+void renderCharacterOrder(Sprite *character, Sprite *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
                           Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
     // This function is a placeholder for rendering characters in a specific order based on their Y position.
     // The actual implementation would depend on the specific game logic and character management.
@@ -722,7 +722,7 @@ void renderCharacterOrder(Character *character, Character *player, Texture2D cha
     }
 }
 
-void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 worldAimTarget) {
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
     // 1. Find the world-space center of the ellipse on the player
     float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the character sprite to the center of the ellipse
     float centerY = owner->position.y + attack->offset.y;
@@ -740,7 +740,7 @@ void updateAttackEllipse(AttackEllipse *attack, const Character *owner, Vector2 
     attack->isAttacking = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
-void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
+void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {
     if (attack->showDebug) {
         int centerX = (int)roundf(owner->position.x + attack->offset.x);
         int centerY = (int)roundf(owner->position.y + attack->offset.y);
@@ -757,7 +757,7 @@ void renderAttackEllipse(const Character *owner, const AttackEllipse *attack) {
     }
 }
 
-bool updateTextBox(TextBox *tb, Character *owner) {
+bool updateTextBox(TextBox *tb, Sprite *owner) {
     if (!tb->isActive) return false;
 
     float scrollOffsetY;
@@ -779,7 +779,7 @@ bool updateTextBox(TextBox *tb, Character *owner) {
     return false;
 }
 
-void renderTextBox(TextBox *tb, Character *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
+void renderTextBox(TextBox *tb, Sprite *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor) {
     if (!tb->isActive || text == NULL) return;
 
     Clay_SetLayoutDimensions((Clay_Dimensions){ 256, 144 });
@@ -1031,7 +1031,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
     Clay_Raylib_Render(renderCommands, &font);
 }
 
-void updateCamera(Camera2D *camera, Character *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
+void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
     // Center the camera on the middle of the character sprite
     float targetX = target->position.x + (target->width * 0.5f);
     float targetY = target->position.y + (target->height * 0.5f);
@@ -1095,7 +1095,7 @@ bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth,
     return false;
 }
 
-Rectangle getCharacterHitbox(Character *character) {
+Rectangle getCharacterHitbox(Sprite *character) {
     // Feet hitbox (10x6 at the bottom center of the 16x16 sprite)
     return (Rectangle){
         character->position.x + character->hitboxOffset.x,
@@ -1105,11 +1105,11 @@ Rectangle getCharacterHitbox(Character *character) {
     };
 }
 
-bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *characters[], int characterCount) {
+bool checkCharacterCollision(Rectangle hitbox, Sprite *self, Sprite *characters[], int characterCount) {
     if (characters == NULL || characterCount <= 0) return false;
 
     for (int i = 0; i < characterCount; i++) {
-        Character *other = characters[i];
+        Sprite *other = characters[i];
         // Skip null entries and skip checking collision against itself
         if (other == NULL || other == self || other->health <= 0) continue;
 
@@ -1122,7 +1122,7 @@ bool checkCharacterCollision(Rectangle hitbox, Character *self, Character *chara
     return false;
 }
 
-void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount) {
+void moveCharacter(Sprite *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount) {
     float dt = GetFrameTime();
 
     if (character->dirX != 0 || character->dirY != 0) {
@@ -1168,7 +1168,7 @@ void moveCharacter(Character *character, int *map, int mapHeight, int mapWidth, 
     }
 }
 
-void movePlayer(Character *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Character *characters[], int characterCount) {
+void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount) {
     player->dirX = 0;
     player->dirY = 0;
     

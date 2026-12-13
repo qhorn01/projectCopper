@@ -10,7 +10,7 @@
 void initTestCenter(void);
 void unloadTestCenter(void);
 
-void testCenterLogic(GameState *currentState, Character *player, AttackEllipse *playerAttack, Vector2 mouse);
-void testCenterRender(Character *player, AttackEllipse *playerAttack, Vector2 mouse);
+void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Vector2 mouse);
+void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse);
 
 #endif
