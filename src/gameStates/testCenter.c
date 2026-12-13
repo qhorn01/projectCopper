@@ -157,12 +157,13 @@ int testCenterTileMap[MAP_WIDTH * MAP_HEIGHT] = {
 const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
-void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Vector2 mouse){ 
+void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Weapon weapons[], Vector2 mouse){ 
     Sprite *testCenterCharacters[] = { player, &npc1, &npc2 };
     const int testCenterCharacterCount = sizeof(testCenterCharacters) / sizeof(testCenterCharacters[0]);
 
     if (!npc1TextBox.isActive && !npc1InputBox1.isActive) {
         movePlayer(player, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+        updateCamera(&camera, player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
         Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
         updateAttackEllipse(playerAttack, player, worldMouse);
@@ -172,7 +173,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
             playerAttack->circleCenter.y - playerAttack->circleRadius, playerAttack->circleRadius * 2, playerAttack->circleRadius * 2 },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
             if (playerAttack->isAttacking) {
-                npc1.health -= 1;
+                npc1.health -= weapons[playerAttack->attackIndex].damageAmount;
                 playerAttack->isAttacking = false; // Reset attack state after hitting
             }
         }
@@ -184,7 +185,6 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         player->spriteIndex.y = 0.0f; // Idle standing frame
     }
 
-    updateCamera(&camera, player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
     // START NPC 2 patrol logic: flip direction only when hitting either boundary
     if (npc2.position.x <= 150.0f) npc2.dirX = 1;

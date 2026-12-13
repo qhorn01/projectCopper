@@ -64,8 +64,11 @@ typedef struct {
 typedef struct {
     const char *name; // name of weapon
     int damageAmount; // amount of damage the weapon does | amount of health it takes away from a character when hit
-    float radiusH;
-    float radiusV;
+    float radiusH; // horizontal radius of the ellipse that the circle will orbit around
+    float radiusV; // vertical radius of the ellipse that the circle will orbit around
+
+    Vector2 circleOffsetPosition; // offset position of the circle hitbox
+    float circleRadius; // radius of the circle that orbits the ellipse and is the actual hitbox for the attack
 } Weapon;
 
 typedef struct {
@@ -99,6 +102,8 @@ typedef struct {
     Vector2 circleCenter; // Current world-space center of the orbiting attack circle
     float circleRadius;   // Radius of the attack hitbox circle (e.g., 5.0f)
     bool isAttacking;     // True while an attack swing is active
+
+    int attackIndex; // index of the currently selected attack in the weapons array | stored here instead of the weapon struct to allow for multiple weapons to be used with the same attack ellipse
 } AttackEllipse;
 
 typedef struct {
@@ -125,7 +130,7 @@ void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
 void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
-void renderWeaponDisplay();
+void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 

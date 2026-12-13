@@ -656,11 +656,27 @@ if (!im->isActive) return;
 }
 
 void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
-    
+    // Update the attack index based on mouse wheel movement
+    float wheel = GetMouseWheelMove();
+    // Increment or decrement the attack index based on the wheel movement | attack index is used to determine which weapon is used
+    if (wheel > 0){
+        if (attackCircle->attackIndex >= 3) {
+            attackCircle->attackIndex = 0; // Wrap around to the first weapon if the index exceeds the number of weapons
+        } else {
+            attackCircle->attackIndex++;
+        }
+    } else if (wheel < 0){
+        if (attackCircle->attackIndex <= 0) {
+            attackCircle->attackIndex = 3; // Wrap around to the last weapon if the index goes below zero
+        } else {
+            attackCircle->attackIndex--;
+        }
+    }
 }
 
-void renderWeaponDisplay (){
-
+void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
+    DrawEllipse(240, 128, 16, 16, DARKGRAY);
+    DrawEllipse(240, 128, 16, 16, WHITE);
 }
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {

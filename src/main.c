@@ -109,13 +109,14 @@ int main()
         .hitboxSize = { 10.0f, 6.0f }
     };
     AttackEllipse playerAttack = {
-        .radiusH = 11.0f,
-        .radiusV = 12.0f,
+        .radiusH = 11.0f, // horizontal radius of the ellipse that the circle will orbit around
+        .radiusV = 12.0f, // vertical radius of the ellipse that the circle will orbit around
         .offset = { 8.0f, 8.0f },
         .showDebug = true,
         .circleCenter = { 0.0f, 0.0f },
-        .circleRadius = 5.0f,
-        .isAttacking = false
+        .circleRadius = 5.0f, // the circle that orbits the ellipse and is the actual hitbox for the attack
+        .isAttacking = false,
+        .attackIndex = 1 // default to the "Hands" weapon
     };
 
     // instantiations for data types ex. enums and structs
@@ -166,13 +167,14 @@ int main()
         }
         // switches through gamestate logic
         updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
+        updateWeaponDisplay(weapons, &playerAttack);
         
         if (!inventoryMenu.isActive) {
             switch(currentState){
                 case MENU:
                     break;
                 case TEST_CENTER:
-                    testCenterLogic(&currentState, &player, &playerAttack, virtualMouse);
+                    testCenterLogic(&currentState, &player, &playerAttack, weapons, virtualMouse);
                     break;
                 default:
                     break;
@@ -192,9 +194,11 @@ int main()
                     break;
             }
             renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
-            
+            renderWeaponDisplay(weapons, &playerAttack);
+
             // misc debugging
-            DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
+            // DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
+            DrawTextEx(globalFont, TextFormat("weapons index: %d %s", playerAttack.attackIndex, weapons[playerAttack.attackIndex].name), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
             // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
         
         EndTextureMode();
