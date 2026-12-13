@@ -83,10 +83,10 @@ int main()
     };
 
     Weapon weapons[4] = {
-        { .name = "Unequipped", .damageAmount = 0, .radiusH = 14.0f, .radiusV = 9.0f },
-        { .name = "Hands", .damageAmount = 1, .radiusH = 14.0f, .radiusV = 9.0f },
-        { .name = "Sword", .damageAmount = 2, .radiusH = 16.0f, .radiusV = 10.0f },
-        { .name = "Axe", .damageAmount = 1, .radiusH = 12.0f, .radiusV = 8.0f }
+        { .name = "Unequipped", .damageAmount = 0, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Hands", .damageAmount = 1, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
+        { .name = "Dagger", .damageAmount = 2, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Axe", .damageAmount = 1, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f }
     };
 
     // player

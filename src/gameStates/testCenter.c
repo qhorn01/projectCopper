@@ -172,7 +172,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         if (CheckCollisionRecs((Rectangle){ playerAttack->circleCenter.x - playerAttack->circleRadius, 
             playerAttack->circleCenter.y - playerAttack->circleRadius, playerAttack->circleRadius * 2, playerAttack->circleRadius * 2 },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
-            if (playerAttack->isAttacking) {
+            if (playerAttack->isAttacking && playerAttack->attackIndex != 0) {
                 npc1.health -= weapons[playerAttack->attackIndex].damageAmount;
                 playerAttack->isAttacking = false; // Reset attack state after hitting
             }

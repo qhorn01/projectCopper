@@ -672,6 +672,29 @@ void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
             attackCircle->attackIndex--;
         }
     }
+
+    for (int i = 0; i < 4; i++) {
+        if (attackCircle->attackIndex == i){
+            weapon[i].radiusH = attackCircle->radiusH;
+            weapon[i].radiusV = attackCircle->radiusV;
+            weapon[i].circleRadius = attackCircle->circleRadius;
+        }
+    }
+
+    switch(attackCircle->attackIndex){
+        case 0:
+            break;
+        case 1:
+            weapon[1].circleRadius = attackCircle->circleRadius;
+            break;
+        case 2:
+            break;
+        case 3:
+            break;
+        default:
+            break;
+
+    }
 }
 
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
@@ -773,11 +796,13 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {
 
     int circleX = (int)roundf(attack->circleCenter.x);// coordinates for the attack circle that orbits the ellipse, which is where the hitbox will be drawn
     int circleY = (int)roundf(attack->circleCenter.y);
+    if (attack->attackIndex > 0 && attack->attackIndex < 4) { // ensures the attack index is within bounds of the weapon array
 
-    if (attack->isAttacking) { // shows the attack circle when the player is attacking that orbits around the ellipse, which is where the hitbox will be drawn
-        DrawCircleLines(circleX, circleY, attack->circleRadius, RED);
-    } else if (attack->showDebug) {
-        DrawCircleLines(circleX, circleY, attack->circleRadius, YELLOW);
+        if (attack->isAttacking) { // shows the attack circle when the player is attacking that orbits around the ellipse, which is where the hitbox will be drawn
+            DrawCircleLines(circleX, circleY, attack->circleRadius, RED);
+        } else if (attack->showDebug) {
+            DrawCircleLines(circleX, circleY, attack->circleRadius, YELLOW);
+        }
     }
 }
 
