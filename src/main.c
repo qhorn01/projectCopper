@@ -82,6 +82,13 @@ int main()
         { .name = "Item 9", .description = "End of list", .quantity = 1, .inUse = false }
     };
 
+    Weapon weapons[4] = {
+        { .name = "Unequipped", .damageAmount = 0, .radiusH = 14.0f, .radiusV = 9.0f },
+        { .name = "Hands", .damageAmount = 1, .radiusH = 14.0f, .radiusV = 9.0f },
+        { .name = "Sword", .damageAmount = 2, .radiusH = 16.0f, .radiusV = 10.0f },
+        { .name = "Axe", .damageAmount = 1, .radiusH = 12.0f, .radiusV = 8.0f }
+    };
+
     // player
     Sprite player = {
         .position = { 16.0f, 182.0f },

@@ -65,6 +65,7 @@ typedef struct {
     const char *name; // name of weapon
     int damageAmount; // amount of damage the weapon does | amount of health it takes away from a character when hit
     float radiusH;
+    float radiusV;
 } Weapon;
 
 typedef struct {
@@ -123,6 +124,7 @@ void itemUse(InventoryItem items[], Sprite *player, int itemIndex);
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]);
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
+void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
 void renderWeaponDisplay();
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);

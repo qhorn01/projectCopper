@@ -655,8 +655,12 @@ if (!im->isActive) return;
     Clay_Raylib_Render(renderCommands, &font);    
 }
 
-void renderWeaponDisplay (){
+void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
     
+}
+
+void renderWeaponDisplay (){
+
 }
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {
