@@ -71,15 +71,15 @@ int main()
     };
 
     InventoryItem inventoryItems[9] = {
-        { .name = "Health Pack 1", .description = "Lorem ipsum dolor sit amet", .quantity = 3, .statChange1 = 1, .inUse = false },
-        { .name = "Health Pack 2", .description = "Restores 2 health points", .quantity = 2, .inUse = false },
-        { .name = "Health Pack 3", .description = "Restores 3 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 4", .description = "Restores 4 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 5", .description = "Restores 5 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 6", .description = "Restores 6 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 7", .description = "Restores 7 health points", .quantity = 1, .inUse = false },
-        { .name = "Health Pack 8", .description = "Restores 8 health points", .quantity = 8, .inUse = false },
-        { .name = "Health Pack 9", .description = "Restores 9 health points", .quantity = 1, .inUse = false }
+        { .name = "Health Pack 1", .description = "Restores 1 health point", .statChange1 = 1, .quantity = 12, .inUse = false },
+        { .name = "Item 2", .description = "Nothing", .quantity = 2, .inUse = false },
+        { .name = "Item 3", .description = "Even more nothing", .quantity = 1, .inUse = false },
+        { .name = "Item 4", .description = "Just testing", .quantity = 1, .inUse = false },
+        { .name = "Item 5", .description = "poop", .quantity = 1, .inUse = false },
+        { .name = "Item 6", .description = "testing", .quantity = 1, .inUse = false },
+        { .name = "Item 7", .description = "Connor Zilisch was robbed of the 2025 Nascar Xfinity Championship", .quantity = 1, .inUse = false },
+        { .name = "Item 8", .description = "I am so sorry you had to read these...", .quantity = 8, .inUse = false },
+        { .name = "Item 9", .description = "End of list", .quantity = 1, .inUse = false }
     };
 
     // player
@@ -89,6 +89,7 @@ int main()
         .height = 16.0f,
         .spriteIndex = { 0.0f, 0.0f },
         .health = 1,
+        .healthMax = 10,
 
         .dirX = 0,
         .dirY = 0,
@@ -157,7 +158,7 @@ int main()
             previousState = currentState;
         }
         // switches through gamestate logic
-        updateInventoryMenu(&inventoryMenu, inventoryItems);
+        updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
         
         if (!inventoryMenu.isActive) {
             switch(currentState){
@@ -187,6 +188,7 @@ int main()
             renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             
             // misc debugging
+            DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
             // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
         
         EndTextureMode();

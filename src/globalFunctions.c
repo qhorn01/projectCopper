@@ -23,12 +23,16 @@ void initClayForFont(Font *font) {
 }
 
 void itemUse(InventoryItem items[], Character *player, int itemIndex){
-    if (itemIndex == 0){
-        player->health += items[itemIndex].statChange1;
+    switch (itemIndex) {
+        case 0:
+            player->health += items[itemIndex].statChange1;
+            break;
+        default:
+            break;
     }
 }
 
-void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]) {
+void updateInventoryMenu(InventoryMenu *im, Character *player, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
     }
@@ -63,7 +67,7 @@ void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]) {
                     im->pageIndex = im->itemsIndex / im->itemsPerPage;
                 }
 
-                int totalItems = (im->pageIndexLength+1) * im->itemsPerPage;
+                int totalItems = (im->pageIndexLength + 1) * im->itemsPerPage;
 
                 if (totalItems > 0) {
                     im->itemsIndex %= totalItems; // Wrap the itemsIndex to stay within the valid range of items
@@ -101,11 +105,74 @@ void updateInventoryMenu(InventoryMenu *im, InventoryItem items[]) {
                         im->optionsIndex--;
                     }
                 } else if (IsKeyPressed(KEY_SPACE)){ // uses item and decreases the quantity when used by one
-                    if (im->optionsIndex == 0) {
-                        if (items[im->itemsIndex].quantity <= 0){
-                            items[im->itemsIndex].quantity = 0;
-                        } else {
-                            items[im->itemsIndex].quantity--;
+                    if (im->optionsIndex == 0){ // USE
+                        switch(im->itemsIndex){
+                            case 0: // use first item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                items[im->itemsIndex].quantity = 0;
+                                } else if (items[im->itemsIndex].quantity > 0 && player->health < player->healthMax){
+                                    itemUse(items, player, im->itemsIndex);
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 1: // use second item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 2: // use third item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 3: // use fourth item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 4: // use fifth item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 5: // use sixth item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 6: // use seventh item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 7: // use eighth item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            case 8: // use ninth item in inventory
+                                if (items[im->itemsIndex].quantity <= 0){
+                                    items[im->itemsIndex].quantity = 0;
+                                } else {
+                                    items[im->itemsIndex].quantity--;
+                                }
+                                break;
+                            default:
+                                break;
                         }
                     }
                 }
