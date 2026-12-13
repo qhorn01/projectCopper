@@ -655,6 +655,10 @@ if (!im->isActive) return;
     Clay_Raylib_Render(renderCommands, &font);    
 }
 
+void renderWeaponDisplay (){
+    
+}
+
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {
     // Prevent division-by-zero crash if texture failed to load or tile dimensions are invalid
     if (tileset.id <= 0 || tileWidth <= 0.0f || tileHeight <= 0.0f) return;
@@ -741,7 +745,7 @@ void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 wor
 }
 
 void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {
-    if (attack->showDebug) {
+    if (attack->showDebug) { // shows the ring the attack circle is orbiting around, which is the ellipse
         int centerX = (int)roundf(owner->position.x + attack->offset.x);
         int centerY = (int)roundf(owner->position.y + attack->offset.y);
         DrawEllipseLines(centerX, centerY, attack->radiusH, attack->radiusV, GREEN);
@@ -750,7 +754,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {
     int circleX = (int)roundf(attack->circleCenter.x);// coordinates for the attack circle that orbits the ellipse, which is where the hitbox will be drawn
     int circleY = (int)roundf(attack->circleCenter.y);
 
-    if (attack->isAttacking) {
+    if (attack->isAttacking) { // shows the attack circle when the player is attacking that orbits around the ellipse, which is where the hitbox will be drawn
         DrawCircleLines(circleX, circleY, attack->circleRadius, RED);
     } else if (attack->showDebug) {
         DrawCircleLines(circleX, circleY, attack->circleRadius, YELLOW);
