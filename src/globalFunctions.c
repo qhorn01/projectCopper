@@ -673,13 +673,10 @@ void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
         }
     }
 
-    for (int i = 0; i < 4; i++) {
-        if (attackCircle->attackIndex == i){
-            weapon[i].radiusH = attackCircle->radiusH;
-            weapon[i].radiusV = attackCircle->radiusV;
-            weapon[i].circleRadius = attackCircle->circleRadius;
-        }
-    }
+    int i = attackCircle->attackIndex;
+    attackCircle->radiusH = weapon[i].radiusH;
+    attackCircle->radiusV = weapon[i].radiusV;
+    attackCircle->circleRadius = weapon[i].circleRadius;
 
     switch(attackCircle->attackIndex){
         case 0:

@@ -172,9 +172,12 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         if (CheckCollisionRecs((Rectangle){ playerAttack->circleCenter.x - playerAttack->circleRadius, 
             playerAttack->circleCenter.y - playerAttack->circleRadius, playerAttack->circleRadius * 2, playerAttack->circleRadius * 2 },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
-            if (playerAttack->isAttacking && playerAttack->attackIndex != 0) {
+            
+            if (playerAttack->isAttacking && playerAttack->attackIndex != 0 && npc1.health > 0) {
                 npc1.health -= weapons[playerAttack->attackIndex].damageAmount;
                 playerAttack->isAttacking = false; // Reset attack state after hitting
+                
+                if (npc1.health < 0) npc1.health = 0;
             }
         }
         // END of player attack collision detection with NPC 1
@@ -276,7 +279,7 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
 
     // Display player position for debugging
     DrawTextEx(mainFont, TextFormat("%d %d", (int)player->position.x, (int)player->position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
-    
+    DrawTextEx(mainFont, TextFormat("%d", npc1.health), (Vector2){ 0, 20 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
     // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for openting npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player->position.x, player->position.y, player->width, player->height },
