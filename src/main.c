@@ -83,10 +83,10 @@ int main()
     };
 
     Weapon weapons[4] = {
-        { .name = "Unequipped", .damageAmount = 0, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
-        { .name = "Hands", .damageAmount = 1, .rechargeSpeed = 20, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
-        { .name = "Dagger", .damageAmount = 2, .rechargeSpeed = 20, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
-        { .name = "Axe", .damageAmount = 3, .rechargeSpeed = 20, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
+        { .name = "Unequipped", .damageAmount = 0, .rechargeSpeed = 1000, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
+        { .name = "Hands", .damageAmount = 1, .rechargeSpeed = 60, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
+        { .name = "Dagger", .damageAmount = 2, .rechargeSpeed = 45, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Axe", .damageAmount = 3, .rechargeSpeed = 30, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
     };
 
     AttackEllipse playerAttack = {
