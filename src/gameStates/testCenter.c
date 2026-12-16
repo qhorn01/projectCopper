@@ -175,7 +175,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
             
             if (playerAttack->isAttacking && playerAttack->attackIndex != 0 && npc1.health > 0) {
                 npc1.health -= weapons[playerAttack->attackIndex].damageAmount;
-                playerAttack->isAttacking = false; // Reset attack state after hitting
+                // playerAttack->isAttacking = false; // Reset attack state after hitting
                 
                 if (npc1.health < 0) npc1.health = 0;
             }

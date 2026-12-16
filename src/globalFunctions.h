@@ -62,16 +62,6 @@ typedef struct {
 } InventoryItem;
 
 typedef struct {
-    const char *name; // name of weapon
-    int damageAmount; // amount of damage the weapon does | amount of health it takes away from a character when hit
-    float radiusH; // horizontal radius of the ellipse that the circle will orbit around
-    float radiusV; // vertical radius of the ellipse that the circle will orbit around
-
-    Vector2 circleOffsetPosition; // offset position of the circle hitbox
-    float circleRadius; // radius of the circle that orbits the ellipse and is the actual hitbox for the attack
-} Weapon;
-
-typedef struct {
     Vector2 position; // x and y position of Character
     Vector2 spriteIndex; // x, y index on sprite sheet
     int width; // width of Character
@@ -94,9 +84,21 @@ typedef struct {
 } Sprite; // item that can be dragged across the screen with the mouse and dropped at a specific location on the screen
 
 typedef struct {
+    const char *name; // name of weapon
+    int damageAmount; // amount of damage the weapon does | amount of health it takes away from a character when hit
+    float rechargeAmount; // the amount of time before the player can use the weapon again
+
+    float radiusH; // horizontal radius of the ellipse that the circle will orbit around
+    float radiusV; // vertical radius of the ellipse that the circle will orbit around
+
+    float circleRadius; // radius of the circle that orbits the ellipse and is the actual hitbox for the attack
+} Weapon;
+
+typedef struct {
     float radiusH;        // Horizontal radius of the ellipse (e.g., 14.0f)
     float radiusV;        // Vertical radius of the ellipse (e.g., 9.0f)
     Vector2 offset;       // Offset from owner->position to ellipse center (e.g., { 8.0f, 12.0f })
+    bool isCharging;      // checks if the attack is recharging to determine whether or not the player can start attacking again
     bool showDebug;       // Toggle ellipse & hitbox visibility
 
     Vector2 circleCenter; // Current world-space center of the orbiting attack circle
@@ -129,7 +131,7 @@ void itemUse(InventoryItem items[], Sprite *player, int itemIndex);
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]);
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
-void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
+void updateWeapon(Weapon weapon[], AttackEllipse *attackCircle);
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);

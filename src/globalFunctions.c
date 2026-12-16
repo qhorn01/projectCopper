@@ -655,50 +655,6 @@ if (!im->isActive) return;
     Clay_Raylib_Render(renderCommands, &font);    
 }
 
-void updateWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
-    // Update the attack index based on mouse wheel movement
-    float wheel = GetMouseWheelMove();
-    // Increment or decrement the attack index based on the wheel movement | attack index is used to determine which weapon is used
-    if (wheel > 0){
-        if (attackCircle->attackIndex >= 3) {
-            attackCircle->attackIndex = 0; // Wrap around to the first weapon if the index exceeds the number of weapons
-        } else {
-            attackCircle->attackIndex++;
-        }
-    } else if (wheel < 0){
-        if (attackCircle->attackIndex <= 0) {
-            attackCircle->attackIndex = 3; // Wrap around to the last weapon if the index goes below zero
-        } else {
-            attackCircle->attackIndex--;
-        }
-    }
-
-    int i = attackCircle->attackIndex;
-    attackCircle->radiusH = weapon[i].radiusH;
-    attackCircle->radiusV = weapon[i].radiusV;
-    attackCircle->circleRadius = weapon[i].circleRadius;
-
-    switch(attackCircle->attackIndex){
-        case 0:
-            break;
-        case 1:
-            weapon[1].circleRadius = attackCircle->circleRadius;
-            break;
-        case 2:
-            break;
-        case 3:
-            break;
-        default:
-            break;
-
-    }
-}
-
-void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
-    DrawEllipse(240, 128, 16, 16, DARKGRAY);
-    DrawEllipse(240, 128, 16, 16, WHITE);
-}
-
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset) {
     // Prevent division-by-zero crash if texture failed to load or tile dimensions are invalid
     if (tileset.id <= 0 || tileWidth <= 0.0f || tileHeight <= 0.0f) return;
@@ -766,6 +722,41 @@ void renderCharacterOrder(Sprite *character, Sprite *player, Texture2D character
     }
 }
 
+void updateWeapon(Weapon weapon[], AttackEllipse *attack){
+    // Update the attack index based on mouse wheel movement
+    float wheel = GetMouseWheelMove();
+    // Increment or decrement the attack index based on the wheel movement | attack index is used to determine which weapon is used
+    if (wheel > 0){
+        if (attack->attackIndex >= 3) {
+            attack->attackIndex = 0; // Wrap around to the first weapon if the index exceeds the number of weapons
+        } else {
+            attack->attackIndex++;
+        }
+    } else if (wheel < 0){
+        if (attack->attackIndex <= 0) {
+            attack->attackIndex = 3; // Wrap around to the last weapon if the index goes below zero
+        } else {
+            attack->attackIndex--;
+        }
+    }
+
+    attack->radiusH = weapon[attack->attackIndex].radiusH;
+    attack->radiusV = weapon[attack->attackIndex].radiusV;
+    attack->circleRadius = weapon[attack->attackIndex].circleRadius;
+
+    if (!attack->isCharging && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        attack->isAttacking = true;
+        attack->isCharging = true;
+    } else if (attack->isCharging) {
+        attack->isAttacking = false;
+    }
+}
+
+void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
+    DrawRectangle(224, 112, 32, 32, DARKGRAY);
+    DrawRectangle(224, 112, 32, 32, GREEN);
+}
+
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
     // 1. Find the world-space center of the ellipse on the player
     float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the character sprite to the center of the ellipse
@@ -779,9 +770,6 @@ void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 wor
     // 3. Place the attack circle onto the ellipse perimeter at that angle
     attack->circleCenter.x = centerX + cosf(angle) * attack->radiusH;
     attack->circleCenter.y = centerY + sinf(angle) * attack->radiusV;
-
-    // Trigger attack on left mouse click (or spacebar)
-    attack->isAttacking = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
 void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {

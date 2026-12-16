@@ -83,10 +83,24 @@ int main()
     };
 
     Weapon weapons[4] = {
-        { .name = "Unequipped", .damageAmount = 0, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
-        { .name = "Hands", .damageAmount = 1, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
-        { .name = "Dagger", .damageAmount = 2, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
-        { .name = "Axe", .damageAmount = 3, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
+        { .name = "Unequipped", .damageAmount = 0, .rechargeAmount = 1, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
+        { .name = "Hands", .damageAmount = 1, .rechargeAmount = 1, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
+        { .name = "Dagger", .damageAmount = 2, .rechargeAmount = 1, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Axe", .damageAmount = 3, .rechargeAmount = 1, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
+    };
+
+    AttackEllipse playerAttack = {
+        .radiusH = 11.0f, // horizontal radius of the ellipse that the circle will orbit around
+        .radiusV = 12.0f, // vertical radius of the ellipse that the circle will orbit around
+        .offset = { 8.0f, 8.0f },
+
+        .isCharging = false,
+        .showDebug = true,
+        
+        .circleCenter = { 0.0f, 0.0f },
+        .circleRadius = 5.0f, // the circle that orbits the ellipse and is the actual hitbox for the attack
+        .isAttacking = false,
+        .attackIndex = 1 // default to the "Hands" weapon
     };
 
     // player
@@ -107,16 +121,6 @@ int main()
 
         .hitboxOffset = { 3.0f, 10.0f },
         .hitboxSize = { 10.0f, 6.0f }
-    };
-    AttackEllipse playerAttack = {
-        .radiusH = 11.0f, // horizontal radius of the ellipse that the circle will orbit around
-        .radiusV = 12.0f, // vertical radius of the ellipse that the circle will orbit around
-        .offset = { 8.0f, 8.0f },
-        .showDebug = true,
-        .circleCenter = { 0.0f, 0.0f },
-        .circleRadius = 5.0f, // the circle that orbits the ellipse and is the actual hitbox for the attack
-        .isAttacking = false,
-        .attackIndex = 1 // default to the "Hands" weapon
     };
 
     // instantiations for data types ex. enums and structs
@@ -167,7 +171,7 @@ int main()
         }
         // switches through gamestate logic
         updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
-        updateWeaponDisplay(weapons, &playerAttack);
+        updateWeapon(weapons, &playerAttack);
         
         if (!inventoryMenu.isActive) {
             switch(currentState){
