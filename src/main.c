@@ -83,10 +83,10 @@ int main()
     };
 
     Weapon weapons[4] = {
-        { .name = "Unequipped", .damageAmount = 0, .rechargeAmount = 1, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
-        { .name = "Hands", .damageAmount = 1, .rechargeAmount = 1, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
-        { .name = "Dagger", .damageAmount = 2, .rechargeAmount = 1, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
-        { .name = "Axe", .damageAmount = 3, .rechargeAmount = 1, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
+        { .name = "Unequipped", .damageAmount = 0, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
+        { .name = "Hands", .damageAmount = 1, .rechargeSpeed = 20, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
+        { .name = "Dagger", .damageAmount = 2, .rechargeSpeed = 20, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Axe", .damageAmount = 3, .rechargeSpeed = 20, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
     };
 
     AttackEllipse playerAttack = {
@@ -96,6 +96,9 @@ int main()
 
         .isCharging = false,
         .showDebug = true,
+        .animTimer = 0.0,
+
+        .rechargeAmount = 32,
         
         .circleCenter = { 0.0f, 0.0f },
         .circleRadius = 5.0f, // the circle that orbits the ellipse and is the actual hitbox for the attack

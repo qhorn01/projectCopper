@@ -723,27 +723,43 @@ void renderCharacterOrder(Sprite *character, Sprite *player, Texture2D character
 }
 
 void updateWeapon(Weapon weapon[], AttackEllipse *attack){
+    // delta time
+    float dt = GetFrameTime();
     // Update the attack index based on mouse wheel movement
     float wheel = GetMouseWheelMove();
-    // Increment or decrement the attack index based on the wheel movement | attack index is used to determine which weapon is used
-    if (wheel > 0){
-        if (attack->attackIndex >= 3) {
-            attack->attackIndex = 0; // Wrap around to the first weapon if the index exceeds the number of weapons
-        } else {
-            attack->attackIndex++;
-        }
-    } else if (wheel < 0){
-        if (attack->attackIndex <= 0) {
-            attack->attackIndex = 3; // Wrap around to the last weapon if the index goes below zero
-        } else {
-            attack->attackIndex--;
+
+    if (!attack->isCharging){
+        // Increment or decrement the attack index based on the wheel movement | attack index is used to determine which weapon is used
+        if (wheel > 0){
+            if (attack->attackIndex >= 3) {
+                attack->attackIndex = 0; // Wrap around to the first weapon if the index exceeds the number of weapons
+            } else {
+                attack->attackIndex++;
+            }
+        } else if (wheel < 0){
+            if (attack->attackIndex <= 0) {
+                attack->attackIndex = 3; // Wrap around to the last weapon if the index goes below zero
+            } else {
+                attack->attackIndex--;
+            }
         }
     }
 
+    // updates the ellipse and the circle that orbits around it
     attack->radiusH = weapon[attack->attackIndex].radiusH;
     attack->radiusV = weapon[attack->attackIndex].radiusV;
     attack->circleRadius = weapon[attack->attackIndex].circleRadius;
 
+    // animates the recharge square
+    if (attack->isCharging == true){
+        attack->animTimer += (weapon[attack->attackIndex].rechargeSpeed * dt);
+        if (attack->animTimer >= attack->rechargeAmount){
+            attack->animTimer = 0.0f;
+            attack->isCharging = false;
+        }
+    }
+
+    // allows the player to attack if the weapon is not recharging and vice versa
     if (!attack->isCharging && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         attack->isAttacking = true;
         attack->isCharging = true;
@@ -752,9 +768,15 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack){
     }
 }
 
-void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle){
+void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
     DrawRectangle(224, 112, 32, 32, DARKGRAY);
-    DrawRectangle(224, 112, 32, 32, GREEN);
+
+    // the green rectangle represents the charge amount on your weapon
+    if (attack->isCharging){
+        DrawRectangle(224, 112, attack->animTimer, 32, GREEN);
+    } else {
+        DrawRectangle(224, 112, 32, 32, GREEN);
+    }
 }
 
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
@@ -1187,7 +1209,7 @@ void moveCharacter(Sprite *character, int *map, int mapHeight, int mapWidth, flo
         else if (character->dirX < 0) character->spriteIndex.x = 2.0f; // Left
         else if (character->dirX > 0) character->spriteIndex.x = 3.0f; // Right
 
-        // Note: if you want per-character animation timers later, add `float animTimer` to Character
+        // Note: if you want per-character animation timers later, add `float animTimer` to Sprite
         static float animTimer = 0.0f;
         animTimer += dt;
         if (animTimer >= character->animTimerMax) {

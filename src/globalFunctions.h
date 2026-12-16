@@ -86,7 +86,8 @@ typedef struct {
 typedef struct {
     const char *name; // name of weapon
     int damageAmount; // amount of damage the weapon does | amount of health it takes away from a character when hit
-    float rechargeAmount; // the amount of time before the player can use the weapon again
+    
+    float rechargeSpeed; // the speed at which the weapons recharge
 
     float radiusH; // horizontal radius of the ellipse that the circle will orbit around
     float radiusV; // vertical radius of the ellipse that the circle will orbit around
@@ -100,6 +101,9 @@ typedef struct {
     Vector2 offset;       // Offset from owner->position to ellipse center (e.g., { 8.0f, 12.0f })
     bool isCharging;      // checks if the attack is recharging to determine whether or not the player can start attacking again
     bool showDebug;       // Toggle ellipse & hitbox visibility
+    float animTimer;
+    
+    float rechargeAmount; // the max width/height of the recharge for weapons
 
     Vector2 circleCenter; // Current world-space center of the orbiting attack circle
     float circleRadius;   // Radius of the attack hitbox circle (e.g., 5.0f)
