@@ -137,6 +137,7 @@ void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *t
 
 void updateWeapon(Weapon weapon[], AttackEllipse *attackCircle);
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
+void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]);
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 

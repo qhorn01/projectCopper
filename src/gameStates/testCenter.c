@@ -77,7 +77,9 @@ Sprite npc2 = {
     .animTimerMax = 0.15f,
 
     .hitboxOffset = { 3.0f, 10.0f },
-    .hitboxSize = { 10.0f, 6.0f }
+    .hitboxSize = { 10.0f, 6.0f },
+
+    .name = "NPC 2"
 };
 
 static Camera2D camera = { 0 };
@@ -169,6 +171,9 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         updateAttackEllipse(playerAttack, player, worldMouse);
 
         // START of player attack collision detection with NPC 1
+        attackSprite(playerAttack, &npc1, weapons);
+        attackSprite(playerAttack, &npc2, weapons);
+        /*
         if (CheckCollisionRecs((Rectangle){ playerAttack->circleCenter.x - playerAttack->circleRadius, 
             playerAttack->circleCenter.y - playerAttack->circleRadius, playerAttack->circleRadius * 2, playerAttack->circleRadius * 2 },
             (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
@@ -180,6 +185,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
                 if (npc1.health < 0) npc1.health = 0;
             }
         }
+        */
         // END of player attack collision detection with NPC 1
 
     } else {
@@ -277,9 +283,7 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
         
     EndMode2D();
 
-    // Display player position for debugging
-    DrawTextEx(mainFont, TextFormat("%d %d", (int)player->position.x, (int)player->position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
-    DrawTextEx(mainFont, TextFormat("%d", npc1.health), (Vector2){ 0, 20 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
+    
     // START OF TEXT BOX AND INPUT BOX TB0001-----------------------------------------------------------------\/
     // Logic for openting npc1 text box when player is in range and presses E
     if (CheckCollisionRecs((Rectangle){ player->position.x, player->position.y, player->width, player->height },
@@ -305,4 +309,10 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
         
         DrawTextEx(mainFont, TextFormat("NPC detected"), (Vector2){ 0, 18 }, 12.0f, 1.0f, GetColor(0xe000c0ff));
     }
+    
+    // DEBUGGING TEXT
+    // Display player position for debugging
+    DrawTextEx(mainFont, TextFormat("%d %d", (int)player->position.x, (int)player->position.y), (Vector2){ 0, 0 }, 16.0f, 1.0f, GetColor(0xe000c0ff));
+    DrawTextEx(mainFont, TextFormat("%s Health: %d", npc1.name, npc1.health), (Vector2){ 120, 0 }, 8.0f, 1.0f, GetColor(0xe000c0ff));
+    DrawTextEx(mainFont, TextFormat("%s Health: %d", npc2.name, npc2.health), (Vector2){ 120, 10 }, 8.0f, 1.0f, GetColor(0xe000c0ff));
 }

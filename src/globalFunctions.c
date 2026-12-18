@@ -779,6 +779,20 @@ void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
     }
 }
 
+void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) {
+    if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
+        attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
+        (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height })) {
+        
+        if (attack->isAttacking && attack->attackIndex != 0 && sprite->health > 0) {
+            sprite->health -= weapon[attack->attackIndex].damageAmount;
+            // playerAttack->isAttacking = false; // Reset attack state after hitting
+            
+            if (sprite->health < 0) sprite->health = 0;
+        }
+    }
+}
+
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
     // 1. Find the world-space center of the ellipse on the player
     float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the character sprite to the center of the ellipse
