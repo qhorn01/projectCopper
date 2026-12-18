@@ -264,9 +264,12 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render characters in order of their Y position to create a layering effect
-        if (npc1.health > 0) renderCharacter(&npc1, testCenterSpriteSheet2);
-        if (npc2.health > 0) renderCharacter(&npc2, testCenterSpriteSheet2);
-        
+        renderCharacter(&npc1, testCenterSpriteSheet2);
+        renderSpriteHealth(playerAttack, &npc1, 8, -20);
+
+        renderCharacter(&npc2, testCenterSpriteSheet2);
+        renderSpriteHealth(playerAttack, &npc2, 8, -20);
+    
         // START Player
         renderCharacter(player, testCenterSpriteSheet);
         renderAttackEllipse(player, playerAttack);

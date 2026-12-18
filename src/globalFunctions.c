@@ -686,15 +686,15 @@ void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float
     }
 }
 
-void renderCharacter(Sprite *character, Texture2D spriteSheet){ // renders Character to screen
-    if (spriteSheet.id <= 0 || character->health <= 0) return; // Prevent division-by-zero crash if texture failed to load
+void renderCharacter(Sprite *sprite, Texture2D spriteSheet){ // renders sprite to screen
+    if (spriteSheet.id <= 0 || sprite->health <= 0) return; // Prevent division-by-zero crash if texture failed to load
     DrawTextureRec(spriteSheet, 
                     (Rectangle){ 
-                        character->spriteIndex.x * character->width, 
-                        character->spriteIndex.y * character->height,
-                        character->width, 
-                        character->height },
-                        (Vector2){ roundf(character->position.x), roundf(character->position.y) }, 
+                        sprite->spriteIndex.x * sprite->width, 
+                        sprite->spriteIndex.y * sprite->height,
+                        sprite->width, 
+                        sprite->height },
+                        (Vector2){ roundf(sprite->position.x), roundf(sprite->position.y) }, 
                         WHITE);
 }
 
@@ -780,6 +780,7 @@ void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
 }
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) {
+
     if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
         attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
         (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height })) {
@@ -791,6 +792,18 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) {
             if (sprite->health < 0) sprite->health = 0;
         }
     }
+}
+
+void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY) {
+    if (sprite->health <= 0) return; // does not show health bar if sprite's health is 0
+
+    // if player attack circle collides with the sprite, the health bar of the npc will appear over top of it
+    if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
+        attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
+        (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height })) {
+            
+            DrawRectangle(sprite->position.x + offsetX, sprite->position.y + offsetY, 16, 4, DARKGRAY);
+        }
 }
 
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
@@ -1193,6 +1206,8 @@ bool checkCharacterCollision(Rectangle hitbox, Sprite *self, Sprite *characters[
 }
 
 void moveCharacter(Sprite *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount) {
+    if (character->health <= 0) return;
+    
     float dt = GetFrameTime();
 
     if (character->dirX != 0 || character->dirY != 0) {
