@@ -11,7 +11,8 @@ Sprite npc1 = {
     .width = 16.0f,
     .height = 16.0f,
     .spriteIndex = { 0.0f, 0.0f },
-    .health = 10,
+    .health = 20,
+    .healthMax = 20,
 
     .dirX = 0,
     .dirY = 0,
@@ -68,6 +69,7 @@ Sprite npc2 = {
     .height = 16.0f,
     .spriteIndex = { 0.0f, 0.0f },
     .health = 10,
+    .healthMax = 10,
 
     .dirX = -1,
     .dirY = 0,
@@ -265,10 +267,10 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render sprites in order of their Y position to create a layering effect
         renderSprite(&npc1, testCenterSpriteSheet2);
-        renderSpriteHealth(playerAttack, &npc1, 8, -20);
+        renderSpriteHealth(playerAttack, &npc1, 0, -6, 16, 4);
 
         renderSprite(&npc2, testCenterSpriteSheet2);
-        renderSpriteHealth(playerAttack, &npc2, 8, -20);
+        renderSpriteHealth(playerAttack, &npc2, 0, -6, 16, 4);
     
         // START Player
         renderSprite(player, testCenterSpriteSheet);

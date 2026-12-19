@@ -794,15 +794,21 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) {
     }
 }
 
-void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY) {
+void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight ) {
     if (sprite->health <= 0) return; // does not show health bar if sprite's health is 0
+
+    float spriteHealthPercentage = (float)sprite->health / (float)sprite->healthMax; // divides health by max health to get percentage of health taken
+    float spriteHealthBarWidth = spriteHealthPercentage * healthBarWidth; // takes the percentage of health gone to proportionally apply it to the healthbar
 
     // if player attack circle collides with the sprite, the health bar of the npc will appear over top of it
     if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
         attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
         (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height })) {
-            
-            DrawRectangle(sprite->position.x + offsetX, sprite->position.y + offsetY, 16, 4, DARKGRAY);
+
+            // background for health bar \/
+            DrawRectangle(sprite->position.x + offsetX, sprite->position.y + offsetY, healthBarWidth, healthBarHeight, DARKGRAY);
+            // health bar itself \/
+            DrawRectangle(sprite->position.x + offsetX, sprite->position.y + offsetY, (int)roundf(spriteHealthBarWidth), healthBarHeight, GREEN);
         }
 }
 
