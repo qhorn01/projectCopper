@@ -686,7 +686,7 @@ void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float
     }
 }
 
-void renderCharacter(Sprite *sprite, Texture2D spriteSheet){ // renders sprite to screen
+void renderSprite(Sprite *sprite, Texture2D spriteSheet){ // renders sprite to screen
     if (spriteSheet.id <= 0 || sprite->health <= 0) return; // Prevent division-by-zero crash if texture failed to load
     DrawTextureRec(spriteSheet, 
                     (Rectangle){ 
@@ -698,27 +698,27 @@ void renderCharacter(Sprite *sprite, Texture2D spriteSheet){ // renders sprite t
                         WHITE);
 }
 
-void renderCharacterOrder(Sprite *character, Sprite *player, Texture2D characterSpriteSheet, Texture2D playerSpriteSheet,
-                          Vector2 characterPositionOffset, Vector2 characterSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
-    // This function is a placeholder for rendering characters in a specific order based on their Y position.
-    // The actual implementation would depend on the specific game logic and character management.
-    if (character->position.y < player->position.y &&
+void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Texture2D playerSpriteSheet,
+                       Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
+    // This function is a placeholder for rendering sprites in a specific order based on their Y position.
+    // The actual implementation would depend on the specific game logic and sprite management.
+    if (sprite->position.y < player->position.y &&
             CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
                                             player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
-            (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
-                         character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })) {
+            (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
+                         sprite->width + spriteSizeOffset.x, sprite->height + spriteSizeOffset.y })) {
             
-            renderCharacter(character, characterSpriteSheet);
-            renderCharacter(player, playerSpriteSheet);
+            renderSprite(sprite, spriteSheet);
+            renderSprite(player, playerSpriteSheet);
             
-    } else if (character->position.y > player->position.y &&
+    } else if (sprite->position.y > player->position.y &&
         CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
                                         player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
-        (Rectangle){ character->position.x + characterPositionOffset.x, character->position.y + characterPositionOffset.y,
-                        character->width + characterSizeOffset.x, character->height + characterSizeOffset.y })){
+        (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
+                        sprite->width + spriteSizeOffset.x, sprite->height + spriteSizeOffset.y })){
         
-        renderCharacter(player, playerSpriteSheet);
-        renderCharacter(character, characterSpriteSheet);
+        renderSprite(player, playerSpriteSheet);
+        renderSprite(sprite, spriteSheet);
     }
 }
 
@@ -808,7 +808,7 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
 
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
     // 1. Find the world-space center of the ellipse on the player
-    float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the character sprite to the center of the ellipse
+    float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the sprite to the center of the ellipse
     float centerY = owner->position.y + attack->offset.y;
 
     // 2. Get the angle from the ellipse center toward the aim target
@@ -1115,7 +1115,7 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
 }
 
 void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {
-    // Center the camera on the middle of the character sprite
+    // Center the camera on the middle of the sprite
     float targetX = target->position.x + (target->width * 0.5f);
     float targetY = target->position.y + (target->height * 0.5f);
 
@@ -1178,25 +1178,25 @@ bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth,
     return false;
 }
 
-Rectangle getCharacterHitbox(Sprite *character) {
+Rectangle getSpriteHitbox(Sprite *sprite) {
     // Feet hitbox (10x6 at the bottom center of the 16x16 sprite)
     return (Rectangle){
-        character->position.x + character->hitboxOffset.x,
-        character->position.y + character->hitboxOffset.y,
-        character->hitboxSize.x,
-        character->hitboxSize.y
+        sprite->position.x + sprite->hitboxOffset.x,
+        sprite->position.y + sprite->hitboxOffset.y,
+        sprite->hitboxSize.x,
+        sprite->hitboxSize.y
     };
 }
 
-bool checkCharacterCollision(Rectangle hitbox, Sprite *self, Sprite *characters[], int characterCount) {
-    if (characters == NULL || characterCount <= 0) return false;
+bool checkSpriteCollision(Rectangle hitbox, Sprite *self, Sprite *sprites[], int spriteCount) {
+    if (sprites == NULL || spriteCount <= 0) return false;
 
-    for (int i = 0; i < characterCount; i++) {
-        Sprite *other = characters[i];
+    for (int i = 0; i < spriteCount; i++) {
+        Sprite *other = sprites[i];
         // Skip null entries and skip checking collision against itself
         if (other == NULL || other == self || other->health <= 0) continue;
 
-        Rectangle otherHitbox = getCharacterHitbox(other);
+        Rectangle otherHitbox = getSpriteHitbox(other);
         if (CheckCollisionRecs(hitbox, otherHitbox)) {
             return true;
         }
@@ -1205,55 +1205,55 @@ bool checkCharacterCollision(Rectangle hitbox, Sprite *self, Sprite *characters[
     return false;
 }
 
-void moveCharacter(Sprite *character, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount) {
-    if (character->health <= 0) return;
+void moveSprite(Sprite *sprite, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *sprites[], int spriteCount) {
+    if (sprite->health <= 0) return;
     
     float dt = GetFrameTime();
 
-    if (character->dirX != 0 || character->dirY != 0) {
+    if (sprite->dirX != 0 || sprite->dirY != 0) {
         // Normalize diagonal movement so diagonal speed matches cardinal speed
-        float len = sqrtf((float)(character->dirX * character->dirX + character->dirY * character->dirY));
-        float velX = (character->dirX / len) * character->speed * dt;
-        float velY = (character->dirY / len) * character->speed * dt;
+        float len = sqrtf((float)(sprite->dirX * sprite->dirX + sprite->dirY * sprite->dirY));
+        float velX = (sprite->dirX / len) * sprite->speed * dt;
+        float velY = (sprite->dirY / len) * sprite->speed * dt;
 
-        // 1. Move and check X axis against both solid tiles and other characters
-        float nextX = character->position.x + velX;
-        Rectangle hitboxX = { nextX + character->hitboxOffset.x, character->position.y + character->hitboxOffset.y, character->hitboxSize.x, character->hitboxSize.y };
+        // 1. Move and check X axis against both solid tiles and other sprites
+        float nextX = sprite->position.x + velX;
+        Rectangle hitboxX = { nextX + sprite->hitboxOffset.x, sprite->position.y + sprite->hitboxOffset.y, sprite->hitboxSize.x, sprite->hitboxSize.y };
         if (!checkTileCollision(hitboxX, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount) &&
-            !checkCharacterCollision(hitboxX, character, characters, characterCount)) {
-            character->position.x = nextX;
+            !checkSpriteCollision(hitboxX, sprite, sprites, spriteCount)) {
+            sprite->position.x = nextX;
         }
 
-        // 2. Move and check Y axis against both solid tiles and other characters
-        float nextY = character->position.y + velY;
-        Rectangle hitboxY = { character->position.x + character->hitboxOffset.x, nextY + character->hitboxOffset.y, character->hitboxSize.x, character->hitboxSize.y };
+        // 2. Move and check Y axis against both solid tiles and other sprites
+        float nextY = sprite->position.y + velY;
+        Rectangle hitboxY = { sprite->position.x + sprite->hitboxOffset.x, nextY + sprite->hitboxOffset.y, sprite->hitboxSize.x, sprite->hitboxSize.y };
         if (!checkTileCollision(hitboxY, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount) &&
-            !checkCharacterCollision(hitboxY, character, characters, characterCount)) {
-            character->position.y = nextY;
+            !checkSpriteCollision(hitboxY, sprite, sprites, spriteCount)) {
+            sprite->position.y = nextY;
         }
 
         // Check vertical first so diagonal movement displays Up (1) or Down (0)
-        if (character->dirY > 0)      character->spriteIndex.x = 0.0f; // Down
-        else if (character->dirY < 0) character->spriteIndex.x = 1.0f; // Up
-        else if (character->dirX < 0) character->spriteIndex.x = 2.0f; // Left
-        else if (character->dirX > 0) character->spriteIndex.x = 3.0f; // Right
+        if (sprite->dirY > 0)      sprite->spriteIndex.x = 0.0f; // Down
+        else if (sprite->dirY < 0) sprite->spriteIndex.x = 1.0f; // Up
+        else if (sprite->dirX < 0) sprite->spriteIndex.x = 2.0f; // Left
+        else if (sprite->dirX > 0) sprite->spriteIndex.x = 3.0f; // Right
 
-        // Note: if you want per-character animation timers later, add `float animTimer` to Sprite
+        // Note: if you want per-sprite animation timers later, add `float animTimer` to Sprite
         static float animTimer = 0.0f;
         animTimer += dt;
-        if (animTimer >= character->animTimerMax) {
+        if (animTimer >= sprite->animTimerMax) {
             animTimer = 0.0f;
-            character->moveFrameCurrent += 1;
-            if (character->moveFrameCurrent >= character->moveFrameCount) character->moveFrameCurrent = 1;
+            sprite->moveFrameCurrent += 1;
+            if (sprite->moveFrameCurrent >= sprite->moveFrameCount) sprite->moveFrameCurrent = 1;
         }
-        character->spriteIndex.y = (float)character->moveFrameCurrent;
+        sprite->spriteIndex.y = (float)sprite->moveFrameCurrent;
     } else {
         // Idle standing frame (row 0) while keeping last faced direction
-        character->spriteIndex.y = 0.0f;
+        sprite->spriteIndex.y = 0.0f;
     }
 }
 
-void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *characters[], int characterCount) {
+void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *sprites[], int spriteCount) {
     player->dirX = 0;
     player->dirY = 0;
     
@@ -1262,5 +1262,5 @@ void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float til
     if (IsKeyDown(KEY_W)) player->dirY -= 1;
     if (IsKeyDown(KEY_S)) player->dirY += 1;
 
-    moveCharacter(player, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount, characters, characterCount);
+    moveSprite(player, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount, sprites, spriteCount);
 }

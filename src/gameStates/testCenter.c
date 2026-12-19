@@ -160,11 +160,11 @@ const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
 void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Weapon weapons[], Vector2 mouse){ 
-    Sprite *testCenterCharacters[] = { player, &npc1, &npc2 };
-    const int testCenterCharacterCount = sizeof(testCenterCharacters) / sizeof(testCenterCharacters[0]);
+    Sprite *testCenterSprites[] = { player, &npc1, &npc2 };
+    const int testCenterSpriteCount = sizeof(testCenterSprites) / sizeof(testCenterSprites[0]);
 
     if (!npc1TextBox.isActive && !npc1InputBox1.isActive) {
-        movePlayer(player, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+        movePlayer(player, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterSprites, testCenterSpriteCount);
         updateCamera(&camera, player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
         Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
@@ -198,7 +198,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
     // START NPC 2 patrol logic: flip direction only when hitting either boundary
     if (npc2.position.x <= 150.0f) npc2.dirX = 1;
     if (npc2.position.x >= 200.0f) npc2.dirX = -1;
-    moveCharacter(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterCharacters, testCenterCharacterCount);
+    moveSprite(&npc2, testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterSolidTiles, testCenterSolidCount, testCenterSprites, testCenterSpriteCount);
     // END NPC 2 patrol logic: flip direction only when hitting either boundary
 
 
@@ -263,25 +263,25 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
 void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
-        // render characters in order of their Y position to create a layering effect
-        renderCharacter(&npc1, testCenterSpriteSheet2);
+        // render sprites in order of their Y position to create a layering effect
+        renderSprite(&npc1, testCenterSpriteSheet2);
         renderSpriteHealth(playerAttack, &npc1, 8, -20);
 
-        renderCharacter(&npc2, testCenterSpriteSheet2);
+        renderSprite(&npc2, testCenterSpriteSheet2);
         renderSpriteHealth(playerAttack, &npc2, 8, -20);
     
         // START Player
-        renderCharacter(player, testCenterSpriteSheet);
+        renderSprite(player, testCenterSpriteSheet);
         renderAttackEllipse(player, playerAttack);
         // END Player
 
-        // START determines layering of characters based on their Y position and whether they are colliding with each other        
-        // Y-sort so whichever character is lower on screen renders in fronts
-        renderCharacterOrder(&npc1, player, testCenterSpriteSheet2, testCenterSpriteSheet,
+        // START determines layering of sprites based on their Y position and whether they are colliding with each other
+        // Y-sort so whichever sprite is lower on screen renders in fronts
+        renderSpriteOrder(&npc1, player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
-        renderCharacterOrder(&npc2, player, testCenterSpriteSheet2, testCenterSpriteSheet,
+        renderSpriteOrder(&npc2, player, testCenterSpriteSheet2, testCenterSpriteSheet,
                             (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
-        // END determining character layering order
+        // END determining sprite layering order
 
         
     EndMode2D();
