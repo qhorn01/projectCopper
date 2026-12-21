@@ -142,7 +142,7 @@ int testCenterTileMap[MAP_WIDTH * MAP_HEIGHT] = {
     12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12, 13, 12, 13, 12, 12, 13, 13, 12, 12, 12, 12, 12, 12, 12
 };
 
-// Solid tile IDs specific to this map
+// Solid tile IDs specific to this map for collisions
 const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
