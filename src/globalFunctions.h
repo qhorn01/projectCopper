@@ -174,16 +174,18 @@ void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Te
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget);
 void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack);
 
+// START text/input box functions
 bool updateTextBox(TextBox *tb, Sprite *owner);
 void renderTextBox(TextBox *tb, Sprite *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
-
+    // json related functions \/
 bool loadDialogueJSON(DialogueGraph *dg, const char *filePath);
 void unloadDialogueJSON(DialogueGraph *dg);
 void runDialogueAction(const char *action, Sprite *player, Sprite *npc);
 void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player, Sprite *npc);
 void renderDialogue(const DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *npc, Font font, Vector2 mouse, Color textColor, Color choiceColor, Color outlineColor, Color backgroundColor);
+// END text/input box functions
 
 void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 

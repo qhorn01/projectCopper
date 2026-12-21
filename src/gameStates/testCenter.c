@@ -26,8 +26,7 @@ Sprite npc1 = {
 
     .name = "NPC 1"
 };
-// NPC 1 dialogue START
-// At the top of testCenter.c:
+// START NPC 1 dialogue
 DialogueGraph npc1Dialogue = { 0 };
 
 TextBox npc1TextBox = {
@@ -47,7 +46,7 @@ InputBox npc1InputBox1 = {
     .boxHeight = 40.0f,
     .boxWidth = 0.0f
 };
-// NPC 1 dialogue END
+// END NPC 1 dialogue
 
 Sprite npc2 = {
     .position = { 200.0f, 192.0f },

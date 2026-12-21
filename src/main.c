@@ -172,10 +172,11 @@ int main()
             }
             previousState = currentState;
         }
-        // switches through gamestate logic
+
         updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
         updateWeapon(weapons, &playerAttack);
-        
+
+        // switches through gamestate logic        
         if (!inventoryMenu.isActive) {
             switch(currentState){
                 case MENU:
@@ -200,6 +201,7 @@ int main()
                 default:
                     break;
             }
+
             renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             renderWeaponDisplay(weapons, &playerAttack);
 
