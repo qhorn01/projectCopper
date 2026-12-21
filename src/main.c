@@ -175,6 +175,7 @@ int main()
             previousState = currentState;
         }
 
+        // global game logic
         if (!disableInventoryHud){
             updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
         }
@@ -208,6 +209,7 @@ int main()
                     break;
             }
 
+            // global rendering
             if (!disableInventoryHud){
                 renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             }
@@ -216,9 +218,9 @@ int main()
             }
 
             // misc debugging
-            // DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
+                // DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
             DrawTextEx(globalFont, TextFormat("weapons index: %d %s", playerAttack.attackIndex, weapons[playerAttack.attackIndex].name), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
-            // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
+                // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
         
         EndTextureMode();
 
