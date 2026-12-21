@@ -10,6 +10,7 @@
 #define CLAY_IMPLEMENTATION
 #include "../lib/clay.h"
 #include "../lib/clay_renderer_raylib.c"
+#include "../lib/cJSON.h"
 
 #pragma GCC diagnostic pop
 /*
@@ -1118,6 +1119,164 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
 
     Clay_RenderCommandArray renderCommands = Clay_EndLayout(GetFrameTime());
     Clay_Raylib_Render(renderCommands, &font);
+}
+
+bool loadDialogueJSON(DialogueGraph *dg, const char *filePath) {
+    char *fileData = LoadFileText(filePath);
+    if (fileData == NULL) return false;
+
+    cJSON *root = cJSON_Parse(fileData);
+    UnloadFileText(fileData);
+    if (root == NULL) return false;
+
+    cJSON *nodesArr = cJSON_GetObjectItem(root, "nodes");
+    if (!cJSON_IsArray(nodesArr)) {
+        cJSON_Delete(root);
+        return false;
+    }
+
+    int count = cJSON_GetArraySize(nodesArr);
+    dg->nodes = calloc(count, sizeof(DialogueNode));
+    dg->nodeCount = count;
+    dg->currentNode = 0;
+
+    for (int i = 0; i < count; i++) {
+        cJSON *n = cJSON_GetArrayItem(nodesArr, i);
+        DialogueNode *dst = &dg->nodes[i];
+
+        cJSON *id = cJSON_GetObjectItem(n, "id");
+        cJSON *text = cJSON_GetObjectItem(n, "text");
+        cJSON *next = cJSON_GetObjectItem(n, "next");
+        cJSON *openNext = cJSON_GetObjectItem(n, "openNext");
+        cJSON *action = cJSON_GetObjectItem(n, "action");
+
+        dst->id = cJSON_IsNumber(id) ? id->valueint : i;
+        dst->text = cJSON_IsString(text) ? strdup(text->valuestring) : NULL;
+        dst->next = cJSON_IsNumber(next) ? next->valueint : -1;
+        dst->openNext = cJSON_IsTrue(openNext);
+        dst->action = cJSON_IsString(action) ? strdup(action->valuestring) : NULL;
+
+        cJSON *choicesArr = cJSON_GetObjectItem(n, "choices");
+        if (cJSON_IsArray(choicesArr)) {
+            int cCount = cJSON_GetArraySize(choicesArr);
+            dst->choiceCount = cCount;
+            if (cCount > 0) {
+                dst->choices = calloc(cCount, sizeof(DialogueChoice));
+                for (int j = 0; j < cCount; j++) {
+                    cJSON *c = cJSON_GetArrayItem(choicesArr, j);
+                    cJSON *label = cJSON_GetObjectItem(c, "label");
+                    cJSON *cNext = cJSON_GetObjectItem(c, "next");
+                    cJSON *cOpen = cJSON_GetObjectItem(c, "openNext");
+                    cJSON *cAction = cJSON_GetObjectItem(c, "action");
+
+                    dst->choices[j].label = cJSON_IsString(label) ? strdup(label->valuestring) : NULL;
+                    dst->choices[j].next = cJSON_IsNumber(cNext) ? cNext->valueint : -1;
+                    dst->choices[j].openNext = cJSON_IsTrue(cOpen);
+                    dst->choices[j].action = cJSON_IsString(cAction) ? strdup(cAction->valuestring) : NULL;
+                }
+            }
+        }
+    }
+
+    cJSON_Delete(root);
+    return true;
+}
+
+void unloadDialogueJSON(DialogueGraph *dg) {
+    for (int i = 0; i < dg->nodeCount; i++) {
+        free(dg->nodes[i].text);
+        free(dg->nodes[i].action);
+        for (int j = 0; j < dg->nodes[i].choiceCount; j++) {
+            free(dg->nodes[i].choices[j].label);
+            free(dg->nodes[i].choices[j].action);
+        }
+        free(dg->nodes[i].choices);
+    }
+    free(dg->nodes);
+    dg->nodes = NULL;
+    dg->nodeCount = 0;
+}
+
+void runDialogueAction(const char *action, Sprite *player, Sprite *npc) {
+    if (strcmp(action, "heal_player") == 0) {
+        if (player->health < player->healthMax) player->health += 1;
+    }
+}
+
+void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player, Sprite *npc) {
+    if (npc->health <= 0 || dg->nodeCount <= 0) return;
+
+    Rectangle pRect = { player->position.x, player->position.y, player->width, player->height };
+    Rectangle nRect = { npc->position.x, npc->position.y, npc->width - 4, npc->height - 4 };
+    if (!CheckCollisionRecs(pRect, nRect)) return;
+
+    DialogueNode *node = &dg->nodes[dg->currentNode];
+
+    if (ib->isActive) {
+        if (updateInputBox(ib)) {
+            DialogueChoice *picked = &node->choices[ib->i];
+            if (picked->action != NULL) runDialogueAction(picked->action, player, npc);
+
+            if (picked->next >= 0) {
+                dg->currentNode = picked->next;
+                if (picked->openNext) {
+                    tb->isActive = (dg->nodes[dg->currentNode].text != NULL);
+                    ib->isActive = !tb->isActive;
+                    if (ib->isActive) {
+                        ib->i = 0;
+                        ib->textCount = dg->nodes[dg->currentNode].choiceCount;
+                    }
+                } else {
+                    tb->isActive = false;
+                    ib->isActive = false;
+                }
+            } else {
+                tb->isActive = false;
+                ib->isActive = false;
+            }
+        }
+    } else if (tb->isActive) {
+        if (updateTextBox(tb, npc)) {
+            if (node->choiceCount > 0) {
+                ib->isActive = true;
+                ib->i = 0;
+                ib->textCount = node->choiceCount;
+            } else if (node->next >= 0) {
+                dg->currentNode = node->next;
+                tb->isActive = node->openNext && (dg->nodes[dg->currentNode].text != NULL);
+            } else {
+                tb->isActive = false;
+            }
+        }
+    } else if (IsKeyPressed(KEY_E)) {
+        if (node->action != NULL) runDialogueAction(node->action, player, npc);
+        if (node->text != NULL) {
+            tb->isActive = true;
+        } else if (node->choiceCount > 0) {
+            ib->isActive = true;
+            ib->i = 0;
+            ib->textCount = node->choiceCount;
+        }
+    }
+}
+
+void renderDialogue(const DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *npc, Font font, Vector2 mouse, Color textColor, Color choiceColor, Color outlineColor, Color backgroundColor) {
+    if (dg->nodeCount <= 0) return;
+    DialogueNode *node = &dg->nodes[dg->currentNode];
+
+    if (tb->isActive && node->text != NULL) {
+        renderTextBox(tb, npc, node->text, font, mouse, textColor, outlineColor, backgroundColor);
+    }
+
+    if (ib->isActive && node->choiceCount > 0) {
+        // Temporary array of label pointers matching renderInputBox's parameter type
+        const char *labels[16];
+        int maxChoices = node->choiceCount < 16 ? node->choiceCount : 16;
+        for (int i = 0; i < maxChoices; i++) {
+            labels[i] = node->choices[i].label;
+        }
+        renderInputBox(ib, labels, font, mouse, choiceColor, outlineColor, backgroundColor);
+    }
 }
 
 void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight) {

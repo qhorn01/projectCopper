@@ -8,6 +8,7 @@
 
 #include "raylib.h"
 #include "../lib/clay.h"
+#include "../lib/cJSON.h"
 
 void initClayForFont(Font *font);
 void Clay_Raylib_Render(Clay_RenderCommandArray renderCommands, Font *fonts);
@@ -123,13 +124,36 @@ typedef struct {
 
 typedef struct {
     int i; // index of the answer line currently being displayed
-    const int textCount; // total number of possible inputs a player can select/answer
+    int textCount; // total number of possible inputs a player can select/answer
     bool isActive; // whether the input box is currently active and should be rendered
     Vector2 scrollWheel;
     float fontSize;
     float boxHeight;
     float boxWidth;
 } InputBox;
+
+typedef struct {
+    char *label;
+    int next;
+    bool openNext;
+    char *action;
+} DialogueChoice;
+
+typedef struct {
+    int id;
+    char *text;
+    int next;
+    bool openNext;
+    DialogueChoice *choices;
+    int choiceCount;
+    char *action;
+} DialogueNode;
+
+typedef struct {
+    DialogueNode *nodes;
+    int nodeCount;
+    int currentNode;
+} DialogueGraph;
 
 void itemUse(InventoryItem items[], Sprite *player, int itemIndex);
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]);
@@ -154,6 +178,12 @@ bool updateTextBox(TextBox *tb, Sprite *owner);
 void renderTextBox(TextBox *tb, Sprite *owner, const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 bool updateInputBox(InputBox *ib);
 void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
+
+bool loadDialogueJSON(DialogueGraph *dg, const char *filePath);
+void unloadDialogueJSON(DialogueGraph *dg);
+void runDialogueAction(const char *action, Sprite *player, Sprite *npc);
+void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player, Sprite *npc);
+void renderDialogue(const DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *npc, Font font, Vector2 mouse, Color textColor, Color choiceColor, Color outlineColor, Color backgroundColor);
 
 void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenHeight, int mapWidth, int mapHeight, float tileWidth, float tileHeight);
 
