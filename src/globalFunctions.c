@@ -36,6 +36,7 @@ void itemUse(InventoryItem items[], Sprite *player, int itemIndex){
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
+        disableAttackHud = !disableAttackHud;
     }
 
     // determines if you are selecting an item or what to do with an item
@@ -1121,25 +1122,31 @@ void renderInputBox(InputBox *ib, const char *text[], Font font, Vector2 mouse, 
     Clay_Raylib_Render(renderCommands, &font);
 }
 
+// Load dialogue nodes and choices from a JSON file into a graph.
+// Returns false if the file cannot be read, parsed, or has no "nodes" array.
 bool loadDialogueJSON(DialogueGraph *dg, const char *filePath) {
     char *fileData = LoadFileText(filePath);
     if (fileData == NULL) return false;
 
+    // Parse the file contents, then release the file buffer; cJSON owns its parsed data.
     cJSON *root = cJSON_Parse(fileData);
     UnloadFileText(fileData);
     if (root == NULL) return false;
 
+    // The graph format requires a top-level array named "nodes".
     cJSON *nodesArr = cJSON_GetObjectItem(root, "nodes");
     if (!cJSON_IsArray(nodesArr)) {
         cJSON_Delete(root);
         return false;
     }
 
+    // Allocate zero-initialized nodes and begin the conversation at the first one.
     int count = cJSON_GetArraySize(nodesArr);
     dg->nodes = calloc(count, sizeof(DialogueNode));
     dg->nodeCount = count;
     dg->currentNode = 0;
 
+    // Copy each node's data out of the JSON tree. Missing optional fields get defaults.
     for (int i = 0; i < count; i++) {
         cJSON *n = cJSON_GetArrayItem(nodesArr, i);
         DialogueNode *dst = &dg->nodes[i];
@@ -1156,6 +1163,7 @@ bool loadDialogueJSON(DialogueGraph *dg, const char *filePath) {
         dst->openNext = cJSON_IsTrue(openNext);
         dst->action = cJSON_IsString(action) ? strdup(action->valuestring) : NULL;
 
+        // Copy any choices attached to this node, including their destination and action.
         cJSON *choicesArr = cJSON_GetObjectItem(n, "choices");
         if (cJSON_IsArray(choicesArr)) {
             int cCount = cJSON_GetArraySize(choicesArr);
@@ -1182,6 +1190,7 @@ bool loadDialogueJSON(DialogueGraph *dg, const char *filePath) {
     return true;
 }
 
+// Free all memory allocated for a loaded dialogue graph and clear its node storage.
 void unloadDialogueJSON(DialogueGraph *dg) {
     for (int i = 0; i < dg->nodeCount; i++) {
         free(dg->nodes[i].text);
@@ -1197,21 +1206,30 @@ void unloadDialogueJSON(DialogueGraph *dg) {
     dg->nodeCount = 0;
 }
 
+// Execute the action names currently supported by the dialogue system.
 void runDialogueAction(const char *action, Sprite *player, Sprite *npc) {
+    // Healing adds one health point but never exceeds the player's maximum health.
     if (strcmp(action, "heal_player") == 0) {
         if (player->health < player->healthMax) player->health += 1;
     }
 }
 
+// Advance dialogue and process player input while the player is near a living NPC.
 void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player, Sprite *npc) {
+    // Keep the HUD state correct even when this update returns early.
+    disableAttackHud = tb->isActive || ib->isActive;
+
+    // Dialogue is unavailable if the NPC is dead or the graph has no nodes.
     if (npc->health <= 0 || dg->nodeCount <= 0) return;
 
+    // Require the player and NPC hitboxes to overlap before accepting dialogue input.
     Rectangle pRect = { player->position.x, player->position.y, player->width, player->height };
     Rectangle nRect = { npc->position.x, npc->position.y, npc->width - 4, npc->height - 4 };
     if (!CheckCollisionRecs(pRect, nRect)) return;
 
     DialogueNode *node = &dg->nodes[dg->currentNode];
 
+    // When choices are visible, confirm the selected choice and follow its destination.
     if (ib->isActive) {
         if (updateInputBox(ib)) {
             DialogueChoice *picked = &node->choices[ib->i];
@@ -1219,6 +1237,7 @@ void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player
 
             if (picked->next >= 0) {
                 dg->currentNode = picked->next;
+                // openNext controls whether the destination node appears immediately.
                 if (picked->openNext) {
                     tb->isActive = (dg->nodes[dg->currentNode].text != NULL);
                     ib->isActive = !tb->isActive;
@@ -1231,11 +1250,14 @@ void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player
                     ib->isActive = false;
                 }
             } else {
+                // A choice without a valid destination ends the current dialogue.
                 tb->isActive = false;
                 ib->isActive = false;
             }
         }
     } else if (tb->isActive) {
+        // Once the current text finishes, show its choices, continue to its next node,
+        // or close the text box if the node has no continuation.
         if (updateTextBox(tb, npc)) {
             if (node->choiceCount > 0) {
                 ib->isActive = true;
@@ -1249,6 +1271,7 @@ void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player
             }
         }
     } else if (IsKeyPressed(KEY_E)) {
+        // Pressing E starts the current node and runs its optional action.
         if (node->action != NULL) runDialogueAction(node->action, player, npc);
         if (node->text != NULL) {
             tb->isActive = true;
@@ -1258,18 +1281,23 @@ void updateDialogue(DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *player
             ib->textCount = node->choiceCount;
         }
     }
+
+    // Dialogue may have opened or closed during this update.
+    disableAttackHud = tb->isActive || ib->isActive;
 }
 
+// Draw the current node's text and, when active, its selectable choice labels.
 void renderDialogue(const DialogueGraph *dg, TextBox *tb, InputBox *ib, Sprite *npc, Font font, Vector2 mouse, Color textColor, Color choiceColor, Color outlineColor, Color backgroundColor) {
     if (dg->nodeCount <= 0) return;
     DialogueNode *node = &dg->nodes[dg->currentNode];
 
+    // Render text only while its text box is active and the node has text.
     if (tb->isActive && node->text != NULL) {
         renderTextBox(tb, npc, node->text, font, mouse, textColor, outlineColor, backgroundColor);
     }
 
     if (ib->isActive && node->choiceCount > 0) {
-        // Temporary array of label pointers matching renderInputBox's parameter type
+        // Build the label list expected by renderInputBox, capped at its 16-entry buffer.
         const char *labels[16];
         int maxChoices = node->choiceCount < 16 ? node->choiceCount : 16;
         for (int i = 0; i < maxChoices; i++) {

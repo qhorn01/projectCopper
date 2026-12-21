@@ -11,6 +11,8 @@
 #endif
 
 // Global Variables Definition (local to this module)
+bool disableAttackHud = false;
+bool disableInventoryHud = false;
 
 // Module Functions Declaration
 
@@ -173,8 +175,12 @@ int main()
             previousState = currentState;
         }
 
-        updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
-        updateWeapon(weapons, &playerAttack);
+        if (!disableInventoryHud){
+            updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
+        }
+        if (!disableAttackHud){
+            updateWeapon(weapons, &playerAttack);
+        }
 
         // switches through gamestate logic        
         if (!inventoryMenu.isActive) {
@@ -202,8 +208,12 @@ int main()
                     break;
             }
 
-            renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
-            renderWeaponDisplay(weapons, &playerAttack);
+            if (!disableInventoryHud){
+                renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
+            }
+            if (!disableAttackHud){
+                renderWeaponDisplay(weapons, &playerAttack);
+            }
 
             // misc debugging
             // DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
