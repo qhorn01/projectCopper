@@ -104,6 +104,7 @@ typedef struct {
 typedef struct {
     Vector2 position;
     Vector2 velocity;
+    Vector2 origin;
     Vector2 maxDistance;
     float speed;
     int width;
@@ -177,10 +178,22 @@ void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *t
 // START weapon/attack related functions
 void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector2 mouse, Sprite *player);
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
-void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet);
+void updateAttackEllipse(
+    AttackEllipse *attack,
+    const Sprite *owner,
+    Vector2 worldAimTarget,
+    Bullet *bullet,
+    int *map,
+    int mapHeight,
+    int mapWidth,
+    float tileWidth,
+    float tileHeight,
+    const int *solidTiles,
+    int solidTileCount
+);
 void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bullet *bullet);
 
-void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]);
+void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
 // END weapon/attack related functions
 
@@ -209,6 +222,6 @@ void updateCamera(Camera2D *camera, Sprite *target, int screenWidth, int screenH
 
 bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
 Rectangle getSpriteHitbox(Sprite *sprite);
-bool checkSpriteCollision(Rectangle hitbox, Sprite *self, Sprite *sprites[], int spriteCount);
+bool checkSpriteCollision(Rectangle hitbox, const Sprite *self, Sprite *sprites[], int spriteCount);
 
 #endif

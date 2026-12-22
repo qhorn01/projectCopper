@@ -155,11 +155,23 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         updateCamera(&camera, player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
         Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
-        updateAttackEllipse(playerAttack, player, worldMouse, bullet);
+        updateAttackEllipse(
+            playerAttack,
+            player,
+            worldMouse,
+            bullet,
+            testCenterTileMap,
+            MAP_HEIGHT,
+            MAP_WIDTH,
+            8.0f,
+            8.0f,
+            testCenterSolidTiles,
+            testCenterSolidCount
+        );
 
         // START of player attack collision detection with NPC 1
-        attackSprite(playerAttack, &npc1, weapons);
-        attackSprite(playerAttack, &npc2, weapons);
+        attackSprite(playerAttack, &npc1, weapons, bullet);
+        attackSprite(playerAttack, &npc2, weapons, bullet);
         // END of player attack collision detection with NPC 1
 
     } else {

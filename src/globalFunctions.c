@@ -772,9 +772,7 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector
         if (attack->isAttacking){
             bullet->position.x = player->position.x + player->width / 2.0f;
             bullet->position.y = player->position.y + player->height / 2.0f;
-            bullet->maxDistance.x = bullet->maxDistance.x + player->position.x;
-            bullet->maxDistance.y = bullet->maxDistance.y + player->position.y;
-            attack->isAttacking = false;
+            bullet->origin = bullet->position;
         }
     } else if (attack->attackIndex != 0) { // not gun
     
@@ -787,26 +785,39 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector
     }
 }
 
-void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet) {
-    float dt = GetFrameTime();
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount) {
+    float dt = GetFrameTime(); // Scale bullet movement by elapsed frame time.
     if (attack->attackIndex == 3) {
-        attack->circleCenter = worldAimTarget;
+        attack->circleCenter = worldAimTarget; // Keep the gun's aim marker under the cursor.
 
         if (bullet->isActive) {
-            Vector2 direction = Vector2Subtract(worldAimTarget, owner->position);
+            if (attack->isAttacking) { // Set direction only once, when a new shot is fired.
+                Vector2 direction = Vector2Subtract(worldAimTarget, bullet->position);
+                float directionLength = Vector2Length(direction);
+                if (directionLength > 0.0f) {
+                    // Normalize the aim vector, then scale it to the bullet's speed.
+                    bullet->velocity = Vector2Scale(direction, bullet->speed / directionLength);
+                } else {
+                    // Avoid an invalid direction if the cursor is exactly at the spawn point.
+                    bullet->velocity = (Vector2){ 0.0f, 0.0f };
+                }
+                attack->isAttacking = false; // The shot's direction has now been captured.
+            }
 
-            direction = Vector2Normalize(direction);
-
-            bullet->velocity = Vector2Scale(direction, bullet->speed);
-
+            // Advance the bullet along its captured direction.
             bullet->position.x += bullet->velocity.x * dt;
             bullet->position.y += bullet->velocity.y * dt;
 
-            if (bullet->position.x > bullet->maxDistance.x && bullet->position.y > bullet->maxDistance.y) {
+            // Stop the bullet once its distance from the launch point reaches its configured range.
+            Vector2 traveled = Vector2Subtract(bullet->position, bullet->origin);
+            float maxDistance = Vector2Length(bullet->maxDistance);
+            Rectangle hitbox = { bullet->position.x, bullet->position.y, (float)bullet->width, (float)bullet->height };
+            if (Vector2Length(traveled) >= maxDistance ||
+                checkTileCollision(hitbox, map, mapHeight, mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount)) {
                 bullet->isActive = false;
             }
         } else if (!bullet->isActive) {
-            return;
+            return; // Nothing to update while the bullet is inactive.
         }
 
     } else if (attack->attackIndex != 0) {
@@ -859,10 +870,18 @@ void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
     }
 }
 
-void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) { // allows the player to attack and take health away from a sprite/npc
+void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet) { // allows the player to attack and take health away from a sprite/npc
 
     if (attack->attackIndex == 3){
-        return;
+        if (bullet->isActive && sprite->health > 0 &&
+            CheckCollisionRecs(
+                (Rectangle){ bullet->position.x, bullet->position.y, bullet->width, bullet->height },
+                (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height }
+            )) {
+            sprite->health -= weapon[attack->attackIndex].damageAmount;
+            if (sprite->health < 0) sprite->health = 0;
+            bullet->isActive = false;
+        }
     } else if (attack->attackIndex != 0){
         if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
         attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
@@ -875,6 +894,8 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) { // a
                 if (sprite->health < 0) sprite->health = 0;
             }
         }
+    } else {
+        return;
     }
 }
 
@@ -1429,7 +1450,7 @@ Rectangle getSpriteHitbox(Sprite *sprite) {
     };
 }
 
-bool checkSpriteCollision(Rectangle hitbox, Sprite *self, Sprite *sprites[], int spriteCount) {
+bool checkSpriteCollision(Rectangle hitbox, const Sprite *self, Sprite *sprites[], int spriteCount) {
     if (sprites == NULL || spriteCount <= 0) return false;
 
     for (int i = 0; i < spriteCount; i++) {

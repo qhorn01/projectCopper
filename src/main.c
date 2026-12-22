@@ -94,7 +94,7 @@ int main()
     Bullet bullet = {
         .position = {0},
         .velocity = {0},
-        .maxDistance = {20, 20},
+        .maxDistance = {50, 50},
         .speed = 300.0f,
         .width = 1,
         .height = 1,
