@@ -5,11 +5,11 @@
     ],
     "fileStates": {
         "barkerSquare.tmx": {
-            "scale": 1.5,
-            "selectedLayer": 1,
+            "scale": 3,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 264.66666666666663,
-                "y": 220
+                "x": 527.6666666666666,
+                "y": 145
             }
         },
         "barkerSquare.tsx": {

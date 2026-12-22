@@ -178,19 +178,7 @@ void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *t
 // START weapon/attack related functions
 void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector2 mouse, Sprite *player);
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
-void updateAttackEllipse(
-    AttackEllipse *attack,
-    const Sprite *owner,
-    Vector2 worldAimTarget,
-    Bullet *bullet,
-    int *map,
-    int mapHeight,
-    int mapWidth,
-    float tileWidth,
-    float tileHeight,
-    const int *solidTiles,
-    int solidTileCount
-);
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount);
 void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bullet *bullet);
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
