@@ -1,0 +1,13 @@
+#ifndef BARKER_SECTOR_H
+#define BARKER_SECTOR_H
+
+#include "raylib.h"
+#include "../../../globalFunctions.h"
+
+void initBarkerSector(void);
+void unloadBarkerSector(void);
+
+void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet, Vector2 mouse);
+void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet);
+
+#endif

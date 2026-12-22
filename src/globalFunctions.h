@@ -20,7 +20,8 @@ extern bool disableInventoryHud;
 // structs
 typedef enum { // defined in main.c
     MENU,
-    TEST_CENTER // for debugging and testing only
+    TEST_CENTER, // for debugging and testing only
+    BARKER_SECTOR
 } GameState; // changes different testCenter ex. main menu, rooms, levels, minigames, etc.
 
 typedef enum {

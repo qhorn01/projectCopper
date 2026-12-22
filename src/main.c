@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "gameStates/testCenter.h"
+#include "gameStates/ironWall/barkerSquare/barkerSector.h"
 #include "globalFunctions.h"
 
 #define MAX(a, b) ((a)>(b)? (a) : (b)) // taken from letterbox Raylib example
@@ -139,7 +140,7 @@ int main()
     };
 
     // instantiations for data types ex. enums and structs
-    GameState currentState = TEST_CENTER;
+    GameState currentState = BARKER_SECTOR;
 
     int previousState = -1; // used to check if the gamestate has changed, if it has then it will unload the previous gamestate's textures and load the new one
 
@@ -170,6 +171,9 @@ int main()
                 case TEST_CENTER:
                     unloadTestCenter();
                     break;
+                case BARKER_SECTOR:
+                    unloadBarkerSector();
+                    break;
                 default:
                     break;
             }
@@ -178,6 +182,9 @@ int main()
                     break;
                 case TEST_CENTER:
                     initTestCenter();
+                    break;
+                case BARKER_SECTOR:
+                    initBarkerSector();
                     break;
                 default:
                     break;
@@ -201,6 +208,9 @@ int main()
                 case TEST_CENTER:
                     testCenterLogic(&currentState, &player, &playerAttack, weapons, virtualMouse, &bullet);
                     break;
+                case BARKER_SECTOR:
+                    barkerSectorUpdate(&player, &playerAttack, &bullet, virtualMouse);
+                    break;
                 default:
                     break;
             }
@@ -214,6 +224,9 @@ int main()
                     break;
                 case TEST_CENTER:
                     testCenterRender(&player, &playerAttack, &bullet, virtualMouse);
+                    break;
+                case BARKER_SECTOR:
+                    barkerSectorRender(&player, &playerAttack, &bullet);
                     break;
                 default:
                     break;
@@ -253,6 +266,9 @@ int main()
             break;
         case TEST_CENTER:
             unloadTestCenter();
+            break;
+        case BARKER_SECTOR:
+            unloadBarkerSector();
             break;
         default:
             break;

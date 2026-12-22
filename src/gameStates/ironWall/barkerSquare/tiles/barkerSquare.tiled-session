@@ -1,5 +1,5 @@
 {
-    "activeFile": "barkerSquare.tmx",
+    "activeFile": "barkerSquare.tsx",
     "expandedProjectPaths": [
         "."
     ],
@@ -8,8 +8,8 @@
             "scale": 3,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 527.6666666666666,
-                "y": 145
+                "x": 60,
+                "y": 141.5
             }
         },
         "barkerSquare.tsx": {
@@ -17,8 +17,10 @@
             "scaleInEditor": 8
         }
     },
+    "last.exportedFilePath": "C:/c/projectCopper/src/gameStates/ironWall/barkerSquare/tiles",
     "last.imagePath": "C:/c/projectCopper/src/gameStates/ironWall/barkerSquare/tiles",
     "map.height": 50,
+    "map.lastUsedExportFilter": "CSV files (*.csv)",
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 8,
     "map.tileWidth": 8,
@@ -28,10 +30,12 @@
         "barkerSquare.tsx"
     ],
     "project": "barkerSquare.tiled-project",
+    "property.type": "bool",
     "recentFiles": [
-        "barkerSquare.tsx",
-        "barkerSquare.tmx"
+        "barkerSquare.tmx",
+        "barkerSquare.tsx"
     ],
+    "tileset.lastUsedExportFilter": "Solid Tiles CSV (*.csv)",
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {
         "height": 8,
