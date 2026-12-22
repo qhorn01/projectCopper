@@ -724,7 +724,7 @@ void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Te
     }
 }
 
-void updateWeapon(Weapon weapon[], AttackEllipse *attack){
+void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector2 mouse, Sprite *player){
     // delta time
     float dt = GetFrameTime();
     // Update the attack index based on mouse wheel movement
@@ -752,7 +752,7 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack){
     attack->radiusV = weapon[attack->attackIndex].radiusV;
     attack->circleRadius = weapon[attack->attackIndex].circleRadius;
 
-    // animates the recharge square
+    // animates the recharge square  
     if (attack->isCharging == true){
         attack->animTimer += (weapon[attack->attackIndex].rechargeSpeed * dt);
         if (attack->animTimer >= attack->rechargeAmount){
@@ -762,11 +762,89 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack){
     }
 
     // allows the player to attack if the weapon is not recharging and vice versa
-    if (!attack->isCharging && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    if (attack->attackIndex == 3){ // for gun
+        if (!attack->isCharging && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            bullet->isActive = true;
+            attack->isCharging = true;
+            attack->isAttacking = true;
+        }
+
+        if (attack->isAttacking){
+            bullet->position.x = player->position.x + player->width / 2.0f;
+            bullet->position.y = player->position.y + player->height / 2.0f;
+            bullet->maxDistance.x = bullet->maxDistance.x + player->position.x;
+            bullet->maxDistance.y = bullet->maxDistance.y + player->position.y;
+            attack->isAttacking = false;
+        }
+    } else if (attack->attackIndex != 0) { // not gun
+    
+        if (!attack->isCharging && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         attack->isAttacking = true;
         attack->isCharging = true;
-    } else if (attack->isCharging) {
-        attack->isAttacking = false;
+        } else if (attack->isCharging) {
+            attack->isAttacking = false;
+        }
+    }
+}
+
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet) {
+    float dt = GetFrameTime();
+    if (attack->attackIndex == 3) {
+        attack->circleCenter = worldAimTarget;
+
+        if (bullet->isActive) {
+            Vector2 direction = Vector2Subtract(worldAimTarget, owner->position);
+
+            direction = Vector2Normalize(direction);
+
+            bullet->velocity = Vector2Scale(direction, bullet->speed);
+
+            bullet->position.x += bullet->velocity.x * dt;
+            bullet->position.y += bullet->velocity.y * dt;
+
+            if (bullet->position.x > bullet->maxDistance.x && bullet->position.y > bullet->maxDistance.y) {
+                bullet->isActive = false;
+            }
+        } else if (!bullet->isActive) {
+            return;
+        }
+
+    } else if (attack->attackIndex != 0) {
+        // 1. Find the world-space center of the ellipse on the player
+        float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the sprite to the center of the ellipse
+        float centerY = owner->position.y + attack->offset.y;
+
+        // 2. Get the angle from the ellipse center toward the aim target
+        float dx = worldAimTarget.x - centerX; // d stands for delta, which is the difference between the aim target and the ellipse center
+        float dy = worldAimTarget.y - centerY;
+        float angle = atan2f(dy, dx);
+
+        // 3. Place the attack circle onto the ellipse perimeter at that angle
+        attack->circleCenter.x = centerX + cosf(angle) * attack->radiusH;
+        attack->circleCenter.y = centerY + sinf(angle) * attack->radiusV;
+    }
+}
+
+void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bullet *bullet) {
+    if (attack->showDebug) { // shows the ring the attack circle is orbiting around, which is the ellipse
+        // int centerX = (int)roundf(owner->position.x + attack->offset.x);
+        // int centerY = (int)roundf(owner->position.y + attack->offset.y);
+        DrawEllipseLines((int)roundf(owner->position.x + attack->offset.x), (int)roundf(owner->position.y + attack->offset.y), attack->radiusH, attack->radiusV, GREEN);
+    }
+    /* Old logic for determinging circleX and circleY | removed because it's determining and assigning inside a render function
+    int circleX = (int)roundf(attack->circleCenter.x);// coordinates for the attack circle that orbits the ellipse, which is where the hitbox will be drawn
+    int circleY = (int)roundf(attack->circleCenter.y);
+    */
+    if (attack->attackIndex > 0 && attack->attackIndex < 3) { // ensures the attack index is within bounds of the weapon array
+        DrawCircleLines((int)roundf(attack->circleCenter.x), (int)roundf(attack->circleCenter.y), attack->circleRadius, RED);
+
+    } else if (attack->attackIndex == 3){ // gun/pistol
+
+        DrawCircleLines((int)roundf(attack->circleCenter.x), (int)roundf(attack->circleCenter.y), attack->circleRadius, RED);
+        // draws the bullet on screen when the bullet is active
+        if (bullet->isActive){
+            DrawRectangle((int)roundf(bullet->position.x), (int)roundf(bullet->position.y), bullet->width, bullet->height, WHITE);
+        }
     }
 }
 
@@ -774,24 +852,28 @@ void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
     DrawRectangle(224, 112, 32, 32, DARKGRAY);
 
     // the green rectangle represents the charge amount on your weapon
-    if (attack->isCharging){
+    if (attack->isCharging && attack->attackIndex > 0){
         DrawRectangle(224, 112, attack->animTimer, 32, GREEN);
     } else {
         DrawRectangle(224, 112, 32, 32, GREEN);
     }
 }
 
-void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) {
+void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]) { // allows the player to attack and take health away from a sprite/npc
 
-    if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
+    if (attack->attackIndex == 3){
+        return;
+    } else if (attack->attackIndex != 0){
+        if (CheckCollisionRecs((Rectangle){ attack->circleCenter.x - attack->circleRadius, 
         attack->circleCenter.y - attack->circleRadius, attack->circleRadius * 2, attack->circleRadius * 2 },
         (Rectangle){ sprite->position.x, sprite->position.y, sprite->width, sprite->height })) {
         
-        if (attack->isAttacking && attack->attackIndex != 0 && sprite->health > 0) {
-            sprite->health -= weapon[attack->attackIndex].damageAmount;
-            // playerAttack->isAttacking = false; // Reset attack state after hitting
-            
-            if (sprite->health < 0) sprite->health = 0;
+            if (attack->isAttacking && attack->attackIndex != 0 && sprite->health > 0) {
+                sprite->health -= weapon[attack->attackIndex].damageAmount;
+                // playerAttack->isAttacking = false; // Reset attack state after hitting
+                
+                if (sprite->health < 0) sprite->health = 0;
+            }
         }
     }
 }
@@ -812,40 +894,6 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
             // health bar itself \/
             DrawRectangle(sprite->position.x + offsetX, sprite->position.y + offsetY, (int)roundf(spriteHealthBarWidth), healthBarHeight, GREEN);
         }
-}
-
-void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget) {
-    // 1. Find the world-space center of the ellipse on the player
-    float centerX = owner->position.x + attack->offset.x; // offset from the top-left of the sprite to the center of the ellipse
-    float centerY = owner->position.y + attack->offset.y;
-
-    // 2. Get the angle from the ellipse center toward the aim target
-    float dx = worldAimTarget.x - centerX; // d stands for delta, which is the difference between the aim target and the ellipse center
-    float dy = worldAimTarget.y - centerY;
-    float angle = atan2f(dy, dx);
-
-    // 3. Place the attack circle onto the ellipse perimeter at that angle
-    attack->circleCenter.x = centerX + cosf(angle) * attack->radiusH;
-    attack->circleCenter.y = centerY + sinf(angle) * attack->radiusV;
-}
-
-void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack) {
-    if (attack->showDebug) { // shows the ring the attack circle is orbiting around, which is the ellipse
-        int centerX = (int)roundf(owner->position.x + attack->offset.x);
-        int centerY = (int)roundf(owner->position.y + attack->offset.y);
-        DrawEllipseLines(centerX, centerY, attack->radiusH, attack->radiusV, GREEN);
-    }
-
-    int circleX = (int)roundf(attack->circleCenter.x);// coordinates for the attack circle that orbits the ellipse, which is where the hitbox will be drawn
-    int circleY = (int)roundf(attack->circleCenter.y);
-    if (attack->attackIndex > 0 && attack->attackIndex < 4) { // ensures the attack index is within bounds of the weapon array
-
-        if (attack->isAttacking) { // shows the attack circle when the player is attacking that orbits around the ellipse, which is where the hitbox will be drawn
-            DrawCircleLines(circleX, circleY, attack->circleRadius, RED);
-        } else if (attack->showDebug) {
-            DrawCircleLines(circleX, circleY, attack->circleRadius, YELLOW);
-        }
-    }
 }
 
 bool updateTextBox(TextBox *tb, Sprite *owner) {

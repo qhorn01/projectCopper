@@ -1,8 +1,20 @@
 {
-    "activeFile": "",
+    "activeFile": "barkerSquare.tmx",
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "barkerSquare.tmx": {
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 291.5,
+                "y": 225.5
+            }
+        },
+        "barkerSquare.tsx": {
+            "scaleInDock": 4,
+            "scaleInEditor": 1
+        }
     },
     "last.imagePath": "C:/c/projectCopper/src/gameStates/ironWall/barkerSquare/tiles",
     "map.height": 50,
@@ -11,9 +23,13 @@
     "map.tileWidth": 8,
     "map.width": 50,
     "openFiles": [
+        "barkerSquare.tmx",
+        "barkerSquare.tsx"
     ],
     "project": "barkerSquare.tiled-project",
     "recentFiles": [
+        "barkerSquare.tsx",
+        "barkerSquare.tmx"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {

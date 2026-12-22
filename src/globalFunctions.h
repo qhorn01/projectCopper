@@ -102,6 +102,16 @@ typedef struct {
 } Weapon;
 
 typedef struct {
+    Vector2 position;
+    Vector2 velocity;
+    Vector2 maxDistance;
+    float speed;
+    int width;
+    int height;
+    bool isActive;
+} Bullet;
+
+typedef struct {
     float radiusH;        // Horizontal radius of the ellipse (e.g., 14.0f)
     float radiusV;        // Vertical radius of the ellipse (e.g., 9.0f)
     Vector2 offset;       // Offset from owner->position to ellipse center (e.g., { 8.0f, 12.0f })
@@ -164,10 +174,15 @@ void itemUse(InventoryItem items[], Sprite *player, int itemIndex);
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]);
 void renderInventoryMenu(InventoryMenu *im, InventoryItem items[], const char *text, Font font, Vector2 mouse, Color textColor, Color outlineColor, Color backgroundColor);
 
-void updateWeapon(Weapon weapon[], AttackEllipse *attackCircle);
+// START weapon/attack related functions
+void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector2 mouse, Sprite *player);
 void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attackCircle);
+void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet);
+void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bullet *bullet);
+
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[]);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
+// END weapon/attack related functions
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);
 
@@ -176,8 +191,6 @@ void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float til
 void renderSprite(Sprite *sprite, Texture2D spriteSheet);
 void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Texture2D playerSpriteSheet,
                        Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
-void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget);
-void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack);
 
 // START text/input box functions
 bool updateTextBox(TextBox *tb, Sprite *owner);
@@ -198,4 +211,4 @@ bool checkTileCollision(Rectangle hitbox, int *map, int mapHeight, int mapWidth,
 Rectangle getSpriteHitbox(Sprite *sprite);
 bool checkSpriteCollision(Rectangle hitbox, Sprite *self, Sprite *sprites[], int spriteCount);
 
-#endif // GLOBAL_FUNCTIONS_H
+#endif

@@ -47,7 +47,7 @@ int main()
     Clay_Initialize(clayArena, (Clay_Dimensions){ 256, 144 }, (Clay_ErrorHandler){ 0 });
     initClayForFont(&globalFont);
 
-    // global structs
+// global structs
     
     // Inventory stuff
     InventoryMenu inventoryMenu = {
@@ -86,9 +86,19 @@ int main()
 
     Weapon weapons[4] = {
         { .name = "Unequipped", .damageAmount = 0, .rechargeSpeed = 1000, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
-        { .name = "Hands", .damageAmount = 1, .rechargeSpeed = 60, .radiusH = 11.0f - 2.0f, .radiusV = 12.0f - 2.0f, .circleRadius = 5.0f-1.0f },
-        { .name = "Dagger", .damageAmount = 2, .rechargeSpeed = 45, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
-        { .name = "Axe", .damageAmount = 3, .rechargeSpeed = 30, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 5.0f }
+        { .name = "Hands", .damageAmount = 2, .rechargeSpeed = 45, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Whip", .damageAmount = 3, .rechargeSpeed = 30, .radiusH = 11.0f + 9.0f, .radiusV = 12.0f + 9.0f, .circleRadius = 3.0f },
+        { .name = "Pistol", .damageAmount = 10, .rechargeSpeed = 10, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 5.0f }
+    };
+
+    Bullet bullet = {
+        .position = {0},
+        .velocity = {0},
+        .maxDistance = {20, 20},
+        .speed = 300.0f,
+        .width = 1,
+        .height = 1,
+        .isActive = false
     };
 
     AttackEllipse playerAttack = {
@@ -180,7 +190,7 @@ int main()
             updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
         }
         if (!disableAttackHud){
-            updateWeapon(weapons, &playerAttack);
+            updateWeapon(weapons, &playerAttack, &bullet, virtualMouse, &player);
         }
 
         // switches through gamestate logic        
@@ -189,7 +199,7 @@ int main()
                 case MENU:
                     break;
                 case TEST_CENTER:
-                    testCenterLogic(&currentState, &player, &playerAttack, weapons, virtualMouse);
+                    testCenterLogic(&currentState, &player, &playerAttack, weapons, virtualMouse, &bullet);
                     break;
                 default:
                     break;
@@ -203,7 +213,7 @@ int main()
                 case MENU:
                     break;
                 case TEST_CENTER:
-                    testCenterRender(&player, &playerAttack, virtualMouse);
+                    testCenterRender(&player, &playerAttack, &bullet, virtualMouse);
                     break;
                 default:
                     break;

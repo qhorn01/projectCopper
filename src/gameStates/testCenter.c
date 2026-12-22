@@ -146,7 +146,7 @@ int testCenterTileMap[MAP_WIDTH * MAP_HEIGHT] = {
 const int testCenterSolidTiles[] = { 12, 13 };
 const int testCenterSolidCount = sizeof(testCenterSolidTiles) / sizeof(testCenterSolidTiles[0]);
 
-void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Weapon weapons[], Vector2 mouse){ 
+void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *playerAttack, Weapon weapons[], Vector2 mouse, Bullet *bullet){ 
     Sprite *testCenterSprites[] = { player, &npc1, &npc2 };
     const int testCenterSpriteCount = sizeof(testCenterSprites) / sizeof(testCenterSprites[0]);
 
@@ -155,24 +155,11 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
         updateCamera(&camera, player, 256, 144, MAP_WIDTH, MAP_HEIGHT, 8.0f, 8.0f);
 
         Vector2 worldMouse = GetScreenToWorld2D(mouse, camera);
-        updateAttackEllipse(playerAttack, player, worldMouse);
+        updateAttackEllipse(playerAttack, player, worldMouse, bullet);
 
         // START of player attack collision detection with NPC 1
         attackSprite(playerAttack, &npc1, weapons);
         attackSprite(playerAttack, &npc2, weapons);
-        /*
-        if (CheckCollisionRecs((Rectangle){ playerAttack->circleCenter.x - playerAttack->circleRadius, 
-            playerAttack->circleCenter.y - playerAttack->circleRadius, playerAttack->circleRadius * 2, playerAttack->circleRadius * 2 },
-            (Rectangle){ npc1.position.x, npc1.position.y, npc1.width, npc1.height })) {
-            
-            if (playerAttack->isAttacking && playerAttack->attackIndex != 0 && npc1.health > 0) {
-                npc1.health -= weapons[playerAttack->attackIndex].damageAmount;
-                // playerAttack->isAttacking = false; // Reset attack state after hitting
-                
-                if (npc1.health < 0) npc1.health = 0;
-            }
-        }
-        */
         // END of player attack collision detection with NPC 1
 
     } else {
@@ -195,7 +182,7 @@ void testCenterLogic(GameState *currentState, Sprite *player, AttackEllipse *pla
     // END OF TEXT BOX AND INPUT BOX TB0001
 }
 
-void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse){
+void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet, Vector2 mouse){
     BeginMode2D(camera);
         renderTileMap(testCenterTileMap, MAP_HEIGHT, MAP_WIDTH, 8.0f, 8.0f, testCenterTileset);
         // render sprites in order of their Y position to create a layering effect
@@ -207,7 +194,7 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Vector2 mouse
     
         // START Player
         renderSprite(player, testCenterSpriteSheet);
-        renderAttackEllipse(player, playerAttack);
+        renderAttackEllipse(player, playerAttack, bullet);
         // END Player
 
         // START determines layering of sprites based on their Y position and whether they are colliding with each other
