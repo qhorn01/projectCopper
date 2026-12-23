@@ -854,7 +854,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
         DrawCircleLines((int)roundf(attack->circleCenter.x), (int)roundf(attack->circleCenter.y), attack->circleRadius, RED);
         // draws the bullet on screen when the bullet is active
         if (bullet->isActive){
-            DrawRectangle((int)roundf(bullet->position.x), (int)roundf(bullet->position.y), bullet->width, bullet->height, WHITE);
+            DrawRectangle((int)roundf(bullet->position.x), (int)roundf(bullet->position.y), bullet->width, bullet->height, BLACK);
         }
     }
 }
