@@ -48,7 +48,9 @@ int main()
     Clay_Initialize(clayArena, (Clay_Dimensions){ 256, 144 }, (Clay_ErrorHandler){ 0 });
     initClayForFont(&globalFont);
 
-// global structs
+// instantiations for data types ex. enums and structs
+
+    // global structs
     
     // Inventory stuff
     InventoryMenu inventoryMenu = {
@@ -139,7 +141,10 @@ int main()
         .hitboxSize = { 12.0f, 6.0f }
     };
 
-    // instantiations for data types ex. enums and structs
+    // Textures
+    static Texture2D weaponIcons;
+
+    // enums
     GameState currentState = BARKER_SECTOR;
 
     int previousState = -1; // used to check if the gamestate has changed, if it has then it will unload the previous gamestate's textures and load the new one
@@ -164,6 +169,7 @@ int main()
         virtualMouse = Vector2Clamp(virtualMouse, (Vector2){ 0, 0 }, (Vector2){ (float)gameScreenWidth, (float)gameScreenHeight });
         
         // switches through gamestate textures during runtime
+        weaponIcons = LoadTexture("assets/sprites/weapons/weaponsIcons.png");
         if (currentState != previousState){
             switch(previousState){
                 case MENU:
@@ -237,12 +243,12 @@ int main()
                 renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             }
             if (!disableAttackHud){
-                renderWeaponDisplay(weapons, &playerAttack);
+                renderWeaponDisplay(weapons, &playerAttack, weaponIcons);
             }
 
             // misc debugging
                 // DrawTextEx(globalFont, TextFormat("Health: %d", player.health), (Vector2){ 0, 126 }, 8.0f, 1.0f, BROWN);
-            DrawTextEx(globalFont, TextFormat("weapons index: %d %s", playerAttack.attackIndex, weapons[playerAttack.attackIndex].name), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
+                // DrawTextEx(globalFont, TextFormat("weapons index: %d %s", playerAttack.attackIndex, weapons[playerAttack.attackIndex].name), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
                 // DrawTextEx(globalFont, TextFormat("options index: %d", inventoryMenu.optionsIndex), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
         
         EndTextureMode();
@@ -261,6 +267,8 @@ int main()
     // De-Initialization
     //--------------------------------------------------------------------------------------
     // unloads the current gamestate's textures before closing the program
+    UnloadTexture(weaponIcons);
+
     switch(currentState){
         case MENU:
             break;

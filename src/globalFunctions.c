@@ -785,6 +785,25 @@ void updateWeapon(Weapon weapon[], AttackEllipse *attack, Bullet *bullet, Vector
     }
 }
 
+void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack, Texture2D weaponIcons){
+    DrawRectangle(224, 112, 32, 32, DARKGRAY);
+
+    // the green rectangle represents the charge amount on your weapon
+    if (attack->isCharging && attack->attackIndex > 0){
+        DrawRectangle(224, 112, attack->animTimer, 32, GREEN);
+    } else {
+        DrawRectangle(224, 112, 32, 32, GREEN);
+    }
+    DrawTextureRec(weaponIcons, 
+                    (Rectangle){ 
+                        32, 
+                        attack->attackIndex * 32,
+                        32, 
+                        32 },
+                        (Vector2){ 224, 112 }, 
+                        WHITE);
+}
+
 void updateAttackEllipse(AttackEllipse *attack, const Sprite *owner, Vector2 worldAimTarget, Bullet *bullet, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount) {
     float dt = GetFrameTime(); // Scale bullet movement by elapsed frame time.
     if (attack->attackIndex == 3) {
@@ -859,16 +878,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
     }
 }
 
-void renderWeaponDisplay(Weapon weapon[], AttackEllipse *attack){
-    DrawRectangle(224, 112, 32, 32, DARKGRAY);
 
-    // the green rectangle represents the charge amount on your weapon
-    if (attack->isCharging && attack->attackIndex > 0){
-        DrawRectangle(224, 112, attack->animTimer, 32, GREEN);
-    } else {
-        DrawRectangle(224, 112, 32, 32, GREEN);
-    }
-}
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet) { // allows the player to attack and take health away from a sprite/npc
 
