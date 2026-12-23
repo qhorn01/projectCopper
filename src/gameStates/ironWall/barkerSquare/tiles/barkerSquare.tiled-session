@@ -16,11 +16,11 @@
             "scaleInDock": 1
         },
         "barkerSquare.tmx": {
-            "scale": 2,
+            "scale": 1,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 377.25,
-                "y": 199.75
+                "x": 363,
+                "y": 225
             }
         },
         "barkerSquare.tsx": {
@@ -43,9 +43,9 @@
     "project": "barkerSquare.tiled-project",
     "property.type": "bool",
     "recentFiles": [
-        "C:/c/projectCopper/resources/tiles/testCenter/testTileMap.tmx",
         "barkerSquare.tsx",
-        "barkerSquare.tmx"
+        "barkerSquare.tmx",
+        "C:/c/projectCopper/resources/tiles/testCenter/testTileMap.tmx"
     ],
     "tileset.lastUsedExportFilter": "Solid Tiles CSV (*.csv)",
     "tileset.lastUsedFormat": "tsx",

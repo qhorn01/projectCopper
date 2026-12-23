@@ -87,7 +87,7 @@ int main()
 
     Weapon weapons[4] = {
         { .name = "Unequipped", .damageAmount = 0, .rechargeSpeed = 1000, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 0.0f },
-        { .name = "Hands", .damageAmount = 2, .rechargeSpeed = 45, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
+        { .name = "Dagger", .damageAmount = 2, .rechargeSpeed = 45, .radiusH = 11.0f, .radiusV = 12.0f, .circleRadius = 5.0f },
         { .name = "Whip", .damageAmount = 3, .rechargeSpeed = 30, .radiusH = 11.0f + 15.0f, .radiusV = 12.0f + 15.0f, .circleRadius = 4.0f },
         { .name = "Pistol", .damageAmount = 10, .rechargeSpeed = 10, .radiusH = 0.0f, .radiusV = 0.0f, .circleRadius = 5.0f }
     };
