@@ -39,7 +39,19 @@ Sprite barkerDeputy[2] = {
         .name = "barkerDeputy2"
     },
 };
+// barkerDeputy dialogue variables
+DialogueGraph barkerDeputy1Dialogue = { 0 };
+DialogueGraph barkerDeputy2Dialogue = { 0 };
 
+TextBox barkerDeputyTextBox[2] = {
+    { .i = 0, .isActive = false, .scrollWheel = { 0.0f, 0.0f }, .fontSize = 8, .boxHeight = 60, .boxWidth = 0 },
+    { .i = 0, .isActive = false, .scrollWheel = { 0.0f, 0.0f }, .fontSize = 8, .boxHeight = 60, .boxWidth = 0 }
+};
+
+InputBox barkerDeputyInputBox[2] = {
+    { .i = 0, .isActive = false, .scrollWheel = { 0.0f, 0.0f }, .fontSize = 8, .boxHeight = 40.0f, .boxWidth = 0.0f },
+    { .i = 0, .isActive = false, .scrollWheel = { 0.0f, 0.0f }, .fontSize = 8, .boxHeight = 40.0f, .boxWidth = 0.0f }
+};
 
 #define BARKER_SECTOR_MAP_WIDTH 90
 #define BARKER_SECTOR_MAP_HEIGHT 50
@@ -192,6 +204,14 @@ void initBarkerSector(void)
     if (deputyVar2Sheet.id <= 0) {
         TraceLog(LOG_ERROR, "Failed to load Barker deputy variant 2 sprite sheet");
     }
+
+    if (!loadDialogueJSON(&barkerDeputy1Dialogue, "gameStates/ironWall/barkerSquare/dialogue/barkerDeputyGenericDialogue.json")) {
+        TraceLog(LOG_ERROR, "Failed to load gameStates/ironWall/barkerSquare/dialogue/barkerDeputyGenericDialogue.json");
+    }
+
+    if (!loadDialogueJSON(&barkerDeputy2Dialogue, "gameStates/ironWall/barkerSquare/dialogue/barkerDeputyGenericDialogue.json")) {
+        TraceLog(LOG_ERROR, "Failed to load gameStates/ironWall/barkerSquare/dialogue/barkerDeputyGenericDialogue.json");
+    }
 }
 
 void unloadBarkerSector(void)
@@ -212,70 +232,87 @@ void unloadBarkerSector(void)
         UnloadTexture(deputyVar2Sheet);
         deputyVar2Sheet = (Texture2D){ 0 };
     }
+
+    unloadDialogueJSON(&barkerDeputy1Dialogue);
+    unloadDialogueJSON(&barkerDeputy2Dialogue);
 }
 
-void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet, Vector2 mouse)
-{
+void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bullet, Weapon weapons[], Vector2 mouse) {
+    
     Sprite *activeSprites[] = { player, &barkerDeputy[0], &barkerDeputy[1] };
     const int activeSpriteCount = sizeof(activeSprites) / sizeof(activeSprites[0]);
+    // START npc dialogue logic
+    updateDialogue(&barkerDeputy1Dialogue, &barkerDeputyTextBox[0], &barkerDeputyInputBox[0], player, &barkerDeputy[0]);
+    updateDialogue(&barkerDeputy2Dialogue, &barkerDeputyTextBox[1], &barkerDeputyInputBox[1], player, &barkerDeputy[1]);
+    pause = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
+            barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;
+    // END npc dialogue logic
 
-    movePlayer(
-        player,
-        barkerSectorBottomLayer,
-        BARKER_SECTOR_MAP_HEIGHT,
-        BARKER_SECTOR_MAP_WIDTH,
-        BARKER_SECTOR_TILE_WIDTH,
-        BARKER_SECTOR_TILE_HEIGHT,
-        barkerSectorSolidTiles,
-        barkerSectorSolidCount,
-        activeSprites,
-        activeSpriteCount
-    );
-    updateCamera(
-        &barkerSectorCamera,
-        player,
-        256,
-        144,
-        BARKER_SECTOR_MAP_WIDTH,
-        BARKER_SECTOR_MAP_HEIGHT,
-        BARKER_SECTOR_TILE_WIDTH,
-        BARKER_SECTOR_TILE_HEIGHT
-    );
+    if (!pause){
+        movePlayer(
+            player,
+            barkerSectorBottomLayer,
+            BARKER_SECTOR_MAP_HEIGHT,
+            BARKER_SECTOR_MAP_WIDTH,
+            BARKER_SECTOR_TILE_WIDTH,
+            BARKER_SECTOR_TILE_HEIGHT,
+            barkerSectorSolidTiles,
+            barkerSectorSolidCount,
+            activeSprites,
+            activeSpriteCount
+        );
 
-    Vector2 worldMouse = GetScreenToWorld2D(mouse, barkerSectorCamera);
-    updateAttackEllipse(
-        playerAttack,
-        player,
-        worldMouse,
-        bullet,
-        barkerSectorBottomLayer,
-        BARKER_SECTOR_MAP_HEIGHT,
-        BARKER_SECTOR_MAP_WIDTH,
-        BARKER_SECTOR_TILE_WIDTH,
-        BARKER_SECTOR_TILE_HEIGHT,
-        barkerSectorSolidTiles,
-        barkerSectorSolidCount
-    );
+        updateCamera(
+            &barkerSectorCamera,
+            player,
+            256,
+            144,
+            BARKER_SECTOR_MAP_WIDTH,
+            BARKER_SECTOR_MAP_HEIGHT,
+            BARKER_SECTOR_TILE_WIDTH,
+            BARKER_SECTOR_TILE_HEIGHT
+        );
 
-    // START deputy patrol logic: reverse direction at either boundary
-    if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
-    if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
-    moveSprite(
-        &barkerDeputy[1],
-        barkerSectorBottomLayer,
-        BARKER_SECTOR_MAP_HEIGHT,
-        BARKER_SECTOR_MAP_WIDTH,
-        BARKER_SECTOR_TILE_WIDTH,
-        BARKER_SECTOR_TILE_HEIGHT,
-        barkerSectorSolidTiles,
-        barkerSectorSolidCount,
-        activeSprites,
-        activeSpriteCount
-    );
-    // END deputy patrol logic
+        Vector2 worldMouse = GetScreenToWorld2D(mouse, barkerSectorCamera);
+        updateAttackEllipse(
+            playerAttack,
+            player,
+            worldMouse,
+            bullet,
+            barkerSectorBottomLayer,
+            BARKER_SECTOR_MAP_HEIGHT,
+            BARKER_SECTOR_MAP_WIDTH,
+            BARKER_SECTOR_TILE_WIDTH,
+            BARKER_SECTOR_TILE_HEIGHT,
+            barkerSectorSolidTiles,
+            barkerSectorSolidCount
+        );
+
+        // START deputy patrol logic: reverse direction at either boundary
+        if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
+        if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
+        moveSprite(
+            &barkerDeputy[1],
+            barkerSectorBottomLayer,
+            BARKER_SECTOR_MAP_HEIGHT,
+            BARKER_SECTOR_MAP_WIDTH,
+            BARKER_SECTOR_TILE_WIDTH,
+            BARKER_SECTOR_TILE_HEIGHT,
+            barkerSectorSolidTiles,
+            barkerSectorSolidCount,
+            activeSprites,
+            activeSpriteCount
+        );
+        // END deputy patrol logic
+
+        // START of player attack collision detection with NPC 1
+        attackSprite(playerAttack, &barkerDeputy[0], weapons, bullet);
+        attackSprite(playerAttack, &barkerDeputy[1], weapons, bullet);
+        // END of player attack collision detection with NPC 1
+    }
 }
 
-void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet)
+void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet, Font font, Vector2 mouse)
 {
     BeginMode2D(barkerSectorCamera);
     renderTileMap(
@@ -313,4 +350,13 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
     );
     renderAttackEllipse(player, playerAttack, bullet);
     EndMode2D();
+    // START npc dialogue
+    renderDialogue(&barkerDeputy1Dialogue, &barkerDeputyTextBox[0], &barkerDeputyInputBox[0],
+                   &barkerDeputy[0], font, mouse, GetColor(0xffffffff), GetColor(0x40f7aeff),
+                   GetColor(0xffffffff), GetColor(0x1f1f1fff));
+
+    renderDialogue(&barkerDeputy2Dialogue, &barkerDeputyTextBox[1], &barkerDeputyInputBox[1],
+                   &barkerDeputy[1], font, mouse, GetColor(0xffffffff), GetColor(0x40f7aeff),
+                   GetColor(0xffffffff), GetColor(0x1f1f1fff));
+    // END npc dialogue
 }

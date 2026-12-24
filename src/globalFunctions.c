@@ -35,6 +35,7 @@ void itemUse(InventoryItem items[], Sprite *player, int itemIndex){
 
 void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[]) {
     if (IsKeyPressed(KEY_I)) {
+        pause = !pause; // pauses the game when inventory is showing
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
         disableAttackHud = !disableAttackHud;
     }
@@ -928,7 +929,11 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
 }
 
 bool updateTextBox(TextBox *tb, Sprite *owner) {
-    if (!tb->isActive) return false;
+    if (!tb->isActive){
+        pause = false;
+        return false;
+    } 
+    pause = true;
 
     float scrollOffsetY;
     if (IsKeyDown(KEY_LEFT_SHIFT)){
@@ -1040,7 +1045,12 @@ void renderTextBox(TextBox *tb, Sprite *owner, const char *text, Font font, Vect
 }
 
 bool updateInputBox(InputBox *ib) {
-    if (!ib->isActive || ib->textCount <= 0) return false;
+    if (!ib->isActive || ib->textCount <= 0){
+        pause = false;
+        return false;
+    } 
+
+    pause = true;
 
     float scrollOffsetY;
     if (IsKeyDown(KEY_LEFT_SHIFT)){

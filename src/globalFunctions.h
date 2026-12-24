@@ -14,6 +14,7 @@ void initClayForFont(Font *font);
 void Clay_Raylib_Render(Clay_RenderCommandArray renderCommands, Font *fonts);
 
 // global variables
+extern bool pause;
 extern bool disableAttackHud;
 extern bool disableInventoryHud;
 

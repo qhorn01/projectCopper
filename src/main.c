@@ -12,6 +12,7 @@
 #endif
 
 // Global Variables Definition (local to this module)
+bool pause = false;
 bool disableAttackHud = false;
 bool disableInventoryHud = false;
 
@@ -215,7 +216,7 @@ int main()
                     testCenterLogic(&currentState, &player, &playerAttack, weapons, virtualMouse, &bullet);
                     break;
                 case BARKER_SECTOR:
-                    barkerSectorUpdate(&player, &playerAttack, &bullet, virtualMouse);
+                    barkerSectorUpdate(&player, &playerAttack, &bullet, weapons, virtualMouse);
                     break;
                 default:
                     break;
@@ -232,7 +233,7 @@ int main()
                     testCenterRender(&player, &playerAttack, &bullet, virtualMouse);
                     break;
                 case BARKER_SECTOR:
-                    barkerSectorRender(&player, &playerAttack, &bullet);
+                    barkerSectorRender(&player, &playerAttack, &bullet, globalFont, virtualMouse);
                     break;
                 default:
                     break;

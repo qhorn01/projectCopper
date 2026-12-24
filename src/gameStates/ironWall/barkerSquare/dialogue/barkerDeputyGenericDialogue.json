@@ -1,0 +1,28 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "text": "Hello from JSON!\n\nThis is loaded without recompiling.",
+      "next": -1,
+      "openNext": false,
+      "choices": [
+        { "label": "You too!", "next": 1, "openNext": false },
+        { "label": "Thanks!",  "next": 2, "openNext": true }
+      ]
+    },
+    {
+      "id": 1,
+      "text": "You picked option 1 and walked away earlier!",
+      "next": -1,
+      "openNext": false,
+      "choices": []
+    },
+    {
+      "id": 2,
+      "text": "You picked option 2 and it opened right away!",
+      "next": -1,
+      "openNext": false,
+      "choices": []
+    }
+  ]
+}
