@@ -17,8 +17,8 @@ Sprite barkerDeputy[2] = {
         .moveFrameCurrent = 1,
         .speed = 30.0f,
         .animTimerMax = 0.15f,
-        .hitboxOffset = { 3.0f, 10.0f },
-        .hitboxSize = { 10.0f, 6.0f },
+        .hitboxOffset = { 2.0f, 19.0f },
+        .hitboxSize = { 12.0f, 4.0f },
         .name = "barkerDeputy1"
     },
     {
@@ -34,8 +34,8 @@ Sprite barkerDeputy[2] = {
         .moveFrameCurrent = 1,
         .speed = 30.0f,
         .animTimerMax = 0.15f,
-        .hitboxOffset = { 3.0f, 10.0f },
-        .hitboxSize = { 10.0f, 6.0f },
+        .hitboxOffset = { 2.0f, 19.0f },
+        .hitboxSize = { 12.0f, 4.0f },
         .name = "barkerDeputy2"
     },
 };
@@ -256,6 +256,23 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
         barkerSectorSolidTiles,
         barkerSectorSolidCount
     );
+
+    // START deputy patrol logic: reverse direction at either boundary
+    if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
+    if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
+    moveSprite(
+        &barkerDeputy[1],
+        barkerSectorBottomLayer,
+        BARKER_SECTOR_MAP_HEIGHT,
+        BARKER_SECTOR_MAP_WIDTH,
+        BARKER_SECTOR_TILE_WIDTH,
+        BARKER_SECTOR_TILE_HEIGHT,
+        barkerSectorSolidTiles,
+        barkerSectorSolidCount,
+        activeSprites,
+        activeSpriteCount
+    );
+    // END deputy patrol logic
 }
 
 void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet)
@@ -280,9 +297,9 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
     // START determines layering of sprites based on their Y position and whether they are colliding with each other
     // Y-sort so whichever sprite is lower on screen renders in fronts
     renderSpriteOrder(&barkerDeputy[0], player, deputyVar1Sheet, playerSheet,
-                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                        (Vector2){ 0.0f, 5.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     renderSpriteOrder(&barkerDeputy[1], player, deputyVar2Sheet, playerSheet,
-                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                        (Vector2){ 0.0f, 5.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     // END determining sprite layering order
 
     

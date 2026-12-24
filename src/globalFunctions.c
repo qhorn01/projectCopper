@@ -704,7 +704,7 @@ void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Te
                        Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
     // This function is a placeholder for rendering sprites in a specific order based on their Y position.
     // The actual implementation would depend on the specific game logic and sprite management.
-    if (sprite->position.y < player->position.y &&
+    if (sprite->position.y + spritePositionOffset.y < player->position.y &&
             CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
                                             player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
             (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
@@ -713,7 +713,7 @@ void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Te
             renderSprite(sprite, spriteSheet);
             renderSprite(player, playerSpriteSheet);
             
-    } else if (sprite->position.y > player->position.y &&
+    } else if (sprite->position.y + spritePositionOffset.y > player->position.y &&
         CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
                                         player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
         (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
