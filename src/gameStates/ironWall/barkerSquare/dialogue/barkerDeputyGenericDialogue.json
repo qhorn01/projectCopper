@@ -2,25 +2,18 @@
   "nodes": [
     {
       "id": 0,
-      "text": "Hello from JSON!\n\nThis is loaded without recompiling.",
+      "text": "I am with the Iron Wall City police department assigned to this sector.\n\nMay I help you with anything",
       "next": -1,
       "openNext": false,
       "choices": [
-        { "label": "You too!", "next": 1, "openNext": false },
-        { "label": "Thanks!",  "next": 2, "openNext": true }
+        { "label": "Tell me about Barker.", "next": 1, "openNext": true },
+        { "label": "Goodbye.",  "next": 0, "openNext": false }
       ]
     },
     {
       "id": 1,
-      "text": "You picked option 1 and walked away earlier!",
-      "next": -1,
-      "openNext": false,
-      "choices": []
-    },
-    {
-      "id": 2,
-      "text": "You picked option 2 and it opened right away!",
-      "next": -1,
+      "text": "Barker is most known for being the residential area for the wealthiest here in Iron Wall. Most of the politicians, business owners, and diplomats live here.",
+      "next": 0,
       "openNext": false,
       "choices": []
     }

@@ -244,6 +244,10 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
     // START npc dialogue logic
     updateDialogue(&barkerDeputy1Dialogue, &barkerDeputyTextBox[0], &barkerDeputyInputBox[0], player, &barkerDeputy[0]);
     updateDialogue(&barkerDeputy2Dialogue, &barkerDeputyTextBox[1], &barkerDeputyInputBox[1], player, &barkerDeputy[1]);
+    
+    disableAttackHud = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
+                       barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;
+    
     pause = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
             barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;
     // END npc dialogue logic
