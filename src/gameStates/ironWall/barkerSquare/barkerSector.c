@@ -1,5 +1,46 @@
 #include "barkerSector.h"
 
+// structs
+
+// npc sprites
+Sprite barkerDeputy[2] = {
+    {
+        .position = { 7.0f * 8.0f, 20.0f * 8.0f },
+        .width = 16.0f,
+        .height = 24.0f,
+        .spriteIndex = { 0.0f, 0.0f },
+        .health = 20,
+        .healthMax = 20,
+        .dirX = 0,
+        .dirY = 0,
+        .moveFrameCount = 4,
+        .moveFrameCurrent = 1,
+        .speed = 30.0f,
+        .animTimerMax = 0.15f,
+        .hitboxOffset = { 3.0f, 10.0f },
+        .hitboxSize = { 10.0f, 6.0f },
+        .name = "barkerDeputy1"
+    },
+    {
+        .position = { 27.0f * 8.0f, 20.0f * 8.0f },
+        .width = 16.0f,
+        .height = 24.0f,
+        .spriteIndex = { 0.0f, 0.0f },
+        .health = 10,
+        .healthMax = 10,
+        .dirX = -1,
+        .dirY = 0,
+        .moveFrameCount = 4,
+        .moveFrameCurrent = 1,
+        .speed = 30.0f,
+        .animTimerMax = 0.15f,
+        .hitboxOffset = { 3.0f, 10.0f },
+        .hitboxSize = { 10.0f, 6.0f },
+        .name = "barkerDeputy2"
+    },
+};
+
+
 #define BARKER_SECTOR_MAP_WIDTH 90
 #define BARKER_SECTOR_MAP_HEIGHT 50
 #define BARKER_SECTOR_TILE_WIDTH 8.0f
@@ -126,6 +167,8 @@ const int barkerSectorSolidCount = sizeof(barkerSectorSolidTiles) / sizeof(barke
 
 static Texture2D barkerSectorTileset;
 static Texture2D playerSheet;
+static Texture2D deputyVar1Sheet;
+static Texture2D deputyVar2Sheet;
 static Camera2D barkerSectorCamera = { 0 };
 
 void initBarkerSector(void)
@@ -139,6 +182,16 @@ void initBarkerSector(void)
     if (playerSheet.id <= 0) {
         TraceLog(LOG_ERROR, "Failed to load player sprite sheet");
     }
+
+    deputyVar1Sheet = LoadTexture("assets/sprites/ironWallPolice/ironwallPoliceDeputyVariant1.png");
+    if (deputyVar1Sheet.id <= 0) {
+        TraceLog(LOG_ERROR, "Failed to load Barker deputy variant 1 sprite sheet");
+    }
+
+    deputyVar2Sheet = LoadTexture("assets/sprites/ironWallPolice/ironwallPoliceDeputyVariant2.png");
+    if (deputyVar2Sheet.id <= 0) {
+        TraceLog(LOG_ERROR, "Failed to load Barker deputy variant 2 sprite sheet");
+    }
 }
 
 void unloadBarkerSector(void)
@@ -151,11 +204,20 @@ void unloadBarkerSector(void)
         UnloadTexture(playerSheet);
         playerSheet = (Texture2D){ 0 };
     }
+    if (deputyVar1Sheet.id > 0) {
+        UnloadTexture(deputyVar1Sheet);
+        deputyVar1Sheet = (Texture2D){ 0 };
+    }
+    if (deputyVar2Sheet.id > 0) {
+        UnloadTexture(deputyVar2Sheet);
+        deputyVar2Sheet = (Texture2D){ 0 };
+    }
 }
 
 void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack, Bullet *bullet, Vector2 mouse)
 {
-    Sprite *activeSprites[] = { player };
+    Sprite *activeSprites[] = { player, &barkerDeputy[0], &barkerDeputy[1] };
+    const int activeSpriteCount = sizeof(activeSprites) / sizeof(activeSprites[0]);
 
     movePlayer(
         player,
@@ -167,7 +229,7 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
         barkerSectorSolidTiles,
         barkerSectorSolidCount,
         activeSprites,
-        1
+        activeSpriteCount
     );
     updateCamera(
         &barkerSectorCamera,
@@ -207,7 +269,23 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
         BARKER_SECTOR_TILE_HEIGHT,
         barkerSectorTileset
     );
+    renderSprite(&barkerDeputy[0], deputyVar1Sheet);
+    renderSpriteHealth(playerAttack, &barkerDeputy[0], 0, -6, 16, 4);
+
+    renderSprite(&barkerDeputy[1], deputyVar2Sheet);
+    renderSpriteHealth(playerAttack, &barkerDeputy[1], 0, -6, 16, 4);
+
     renderSprite(player, playerSheet);
+
+    // START determines layering of sprites based on their Y position and whether they are colliding with each other
+    // Y-sort so whichever sprite is lower on screen renders in fronts
+    renderSpriteOrder(&barkerDeputy[0], player, deputyVar1Sheet, playerSheet,
+                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+    renderSpriteOrder(&barkerDeputy[1], player, deputyVar2Sheet, playerSheet,
+                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+    // END determining sprite layering order
+
+    
     renderTileMap(
         barkerSectorTopLayer,
         BARKER_SECTOR_MAP_HEIGHT,
