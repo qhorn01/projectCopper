@@ -338,9 +338,9 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
     // START determines layering of sprites based on their Y position and whether they are colliding with each other
     // Y-sort so whichever sprite is lower on screen renders in fronts
     renderSpriteOrder(&barkerDeputy[0], player, deputyVar1Sheet, playerSheet,
-                        (Vector2){ 0.0f, 5.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, -4.0f }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     renderSpriteOrder(&barkerDeputy[1], player, deputyVar2Sheet, playerSheet,
-                        (Vector2){ 0.0f, 5.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                        (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, -4.0f }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
     // END determining sprite layering order
 
     

@@ -193,7 +193,7 @@ void moveSprite(Sprite *sprite, int *map, int mapHeight, int mapWidth, float til
 void movePlayer(Sprite *player, int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, const int *solidTiles, int solidTileCount, Sprite *sprites[], int spriteCount);
 void renderSprite(Sprite *sprite, Texture2D spriteSheet);
 void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Texture2D playerSpriteSheet,
-                       Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset);
+                       Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerHitboxPositionOffset, Vector2 playerHitboxSizeOffset);
 
 // START text/input box functions
 bool updateTextBox(TextBox *tb, Sprite *owner);

@@ -702,21 +702,21 @@ void renderSprite(Sprite *sprite, Texture2D spriteSheet){ // renders sprite to s
 }
 
 void renderSpriteOrder(Sprite *sprite, Sprite *player, Texture2D spriteSheet, Texture2D playerSpriteSheet,
-                       Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerSizeOffset) {
+                       Vector2 spritePositionOffset, Vector2 spriteSizeOffset, Vector2 playerPositionOffset, Vector2 playerHitboxPositionOffset, Vector2 playerHitboxSizeOffset) {
     // This function is a placeholder for rendering sprites in a specific order based on their Y position.
     // The actual implementation would depend on the specific game logic and sprite management.
-    if (sprite->position.y + spritePositionOffset.y < player->position.y &&
-            CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
-                                            player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
+    if (sprite->position.y < player->position.y + playerPositionOffset.y &&
+            CheckCollisionRecs((Rectangle){ player->position.x + playerHitboxPositionOffset.x, player->position.y + playerHitboxPositionOffset.y,
+                                            player->width + playerHitboxSizeOffset.x, player->height + playerHitboxSizeOffset.y }, 
             (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
                          sprite->width + spriteSizeOffset.x, sprite->height + spriteSizeOffset.y })) {
             
             renderSprite(sprite, spriteSheet);
             renderSprite(player, playerSpriteSheet);
             
-    } else if (sprite->position.y + spritePositionOffset.y > player->position.y &&
-        CheckCollisionRecs((Rectangle){ player->position.x + playerPositionOffset.x, player->position.y + playerPositionOffset.y,
-                                        player->width + playerSizeOffset.x, player->height + playerSizeOffset.y }, 
+    } else if (sprite->position.y > player->position.y + playerPositionOffset.y &&
+        CheckCollisionRecs((Rectangle){ player->position.x + playerHitboxPositionOffset.x, player->position.y + playerHitboxPositionOffset.y,
+                                        player->width + playerHitboxSizeOffset.x, player->height + playerHitboxSizeOffset.y }, 
         (Rectangle){ sprite->position.x + spritePositionOffset.x, sprite->position.y + spritePositionOffset.y,
                         sprite->width + spriteSizeOffset.x, sprite->height + spriteSizeOffset.y })){
         

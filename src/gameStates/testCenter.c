@@ -212,9 +212,9 @@ void testCenterRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bulle
         // START determines layering of sprites based on their Y position and whether they are colliding with each other
         // Y-sort so whichever sprite is lower on screen renders in fronts
         renderSpriteOrder(&npc1, player, testCenterSpriteSheet2, testCenterSpriteSheet,
-                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         renderSpriteOrder(&npc2, player, testCenterSpriteSheet2, testCenterSpriteSheet,
-                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
+                            (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0.0f, 0.0f }, (Vector2){ 0, 0 });
         // END determining sprite layering order
 
         
