@@ -927,6 +927,16 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
         }
 }
 
+void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight){
+    float spriteHealthPercentage = (float)player->health / (float)player->healthMax; // divides health by max health to get percentage of health taken
+    float spriteHealthBarWidth = spriteHealthPercentage * healthBarWidth; // takes the percentage of health gone to proportionally apply it to the healthbar
+    
+    // background for health bar \/
+    DrawRectangle(x, y, healthBarWidth, healthBarHeight, DARKGRAY);
+    // health bar itself \/
+    DrawRectangle(x, y, (int)roundf(spriteHealthBarWidth), healthBarHeight, GREEN);
+}
+
 void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite){
     if (!enemySprite->isEnemy) return;
 

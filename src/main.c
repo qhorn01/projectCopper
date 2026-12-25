@@ -15,6 +15,7 @@
 bool pause = false;
 bool disableAttackHud = false;
 bool disableInventoryHud = false;
+bool disableStatsHud = false;
 
 // Module Functions Declaration
 
@@ -128,8 +129,8 @@ int main()
         .width = 16.0f,
         .height = 16.0f,
         .spriteIndex = { 0.0f, 0.0f },
-        .health = 1,
-        .healthMax = 10,
+        .health = 25,
+        .healthMax = 50,
 
         .dirX = 0,
         .dirY = 0,
@@ -245,6 +246,9 @@ int main()
             }
             if (!disableAttackHud){
                 renderWeaponDisplay(weapons, &playerAttack, weaponIcons);
+            }
+            if (!disableStatsHud){
+            renderPlayerStats(&player, 0, 0, 50, 5);
             }
 
             // misc debugging

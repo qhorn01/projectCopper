@@ -193,6 +193,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
+void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight);
 void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite);
 // END weapon/attack related functions
 
