@@ -11,6 +11,7 @@ Sprite barkerDeputy[2] = {
         .spriteIndex = { 0.0f, 0.0f },
         .health = 20,
         .healthMax = 20,
+        .isEnemy = false,
         .dirX = 0,
         .dirY = 0,
         .moveFrameCount = 4,
@@ -28,6 +29,7 @@ Sprite barkerDeputy[2] = {
         .spriteIndex = { 0.0f, 0.0f },
         .health = 10,
         .healthMax = 10,
+        .isEnemy = false,
         .dirX = -1,
         .dirY = 0,
         .moveFrameCount = 4,
@@ -293,20 +295,22 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
         );
 
         // START deputy patrol logic: reverse direction at either boundary
-        if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
-        if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
-        moveSprite(
-            &barkerDeputy[1],
-            barkerSectorBottomLayer,
-            BARKER_SECTOR_MAP_HEIGHT,
-            BARKER_SECTOR_MAP_WIDTH,
-            BARKER_SECTOR_TILE_WIDTH,
-            BARKER_SECTOR_TILE_HEIGHT,
-            barkerSectorSolidTiles,
-            barkerSectorSolidCount,
-            activeSprites,
-            activeSpriteCount
-        );
+        if (!barkerDeputy[1].isEnemy) {
+            if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
+            if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
+            moveSprite(
+                &barkerDeputy[1],
+                barkerSectorBottomLayer,
+                BARKER_SECTOR_MAP_HEIGHT,
+                BARKER_SECTOR_MAP_WIDTH,
+                BARKER_SECTOR_TILE_WIDTH,
+                BARKER_SECTOR_TILE_HEIGHT,
+                barkerSectorSolidTiles,
+                barkerSectorSolidCount,
+                activeSprites,
+                activeSpriteCount
+            );
+        }
         // END deputy patrol logic
 
         // START of player attack collision detection with NPC 1

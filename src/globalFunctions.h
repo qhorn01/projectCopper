@@ -76,6 +76,7 @@ typedef struct {
     int height; // height of Sprite
     int health; // health of Sprite
     int healthMax; // maximum health of Sprite
+    bool isEnemy; // determines if sprite attacks player or not
     
     int dirX; // direction of Sprite's movement in x-axis (-1, 0, 1)
     int dirY; // direction of Sprite's movement in y-axis (-1, 0, 1)

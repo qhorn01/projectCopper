@@ -879,8 +879,6 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
     }
 }
 
-
-
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet) { // allows the player to attack and take health away from a sprite/npc
 
     if (attack->attackIndex == 3){
@@ -891,6 +889,7 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet
             )) {
             sprite->health -= weapon[attack->attackIndex].damageAmount;
             if (sprite->health < 0) sprite->health = 0;
+            sprite->isEnemy = true; // turns an npc into an enemy if attacked
             bullet->isActive = false;
         }
     } else if (attack->attackIndex != 0){
@@ -901,7 +900,7 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet
             if (attack->isAttacking && attack->attackIndex != 0 && sprite->health > 0) {
                 sprite->health -= weapon[attack->attackIndex].damageAmount;
                 // playerAttack->isAttacking = false; // Reset attack state after hitting
-                
+                sprite->isEnemy = true; // turns an npc into an enemy if attacked
                 if (sprite->health < 0) sprite->health = 0;
             }
         }
