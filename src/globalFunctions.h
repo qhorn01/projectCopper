@@ -18,7 +18,7 @@ extern bool pause;
 extern bool disableAttackHud;
 extern bool disableInventoryHud;
 
-// structs
+// enums
 typedef enum { // defined in main.c
     MENU,
     TEST_CENTER, // for debugging and testing only
@@ -33,6 +33,13 @@ typedef enum {
     BOTTOM
 } MenuSection;
 
+typedef enum { // switches through attack types in one function for sprites/npcs
+    PROJECTILE, // sprite attacks with a projectile like a gun
+    MID_RANGE, // sprite attacks from a specific distance like a whip
+    CLOSE_RANGE // sprite attacks close up like with a dagger
+} AttackType;
+
+// structs
 typedef struct {
     MenuSection section; // section of menu navigation
 
@@ -186,6 +193,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
+void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite);
 // END weapon/attack related functions
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);

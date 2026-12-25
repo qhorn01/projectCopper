@@ -927,6 +927,43 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
         }
 }
 
+void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite){
+    if (!enemySprite->isEnemy) return;
+
+    switch (attackType){
+        case PROJECTILE:
+            {
+                // Measure the direction and distance between the sprites' centers.
+                float deltaX = (playerSprite.position.x + playerSprite.width / 2.0f) -
+                               (enemySprite->position.x + enemySprite->width / 2.0f);
+                float deltaY = (playerSprite.position.y + playerSprite.height / 2.0f) -
+                               (enemySprite->position.y + enemySprite->height / 2.0f);
+                float distance = sqrtf(deltaX * deltaX + deltaY * deltaY);
+
+                // Stop within 40 pixels; otherwise move one step along each needed axis.
+                if (distance <= 40.0f) {
+                    enemySprite->dirX = 0;
+                    enemySprite->dirY = 0;
+                } else {
+                    // Ignore subpixel alignment corrections to keep the facing animation stable.
+                    enemySprite->dirX = fabsf(deltaX) > 1.0f ? (deltaX > 0.0f) - (deltaX < 0.0f) : 0;
+                    enemySprite->dirY = fabsf(deltaY) > 1.0f ? (deltaY > 0.0f) - (deltaY < 0.0f) : 0;
+                    // Ternary operator: (condition) ? value_if_true : value_if_false;
+                }
+            }
+            break;
+        case MID_RANGE:
+
+            break;
+        case CLOSE_RANGE:
+
+            break;
+        default:
+            break;
+    }
+
+}
+
 bool updateTextBox(TextBox *tb, Sprite *owner) {
     if (!tb->isActive){
         pause = false;

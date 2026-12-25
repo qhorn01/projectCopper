@@ -295,23 +295,26 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
         );
 
         // START deputy patrol logic: reverse direction at either boundary
-        if (!barkerDeputy[1].isEnemy) {
+        if (!barkerDeputy[1].isEnemy) { // only on patrol if not declared an enemy
             if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
             if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
-            moveSprite(
-                &barkerDeputy[1],
-                barkerSectorBottomLayer,
-                BARKER_SECTOR_MAP_HEIGHT,
-                BARKER_SECTOR_MAP_WIDTH,
-                BARKER_SECTOR_TILE_WIDTH,
-                BARKER_SECTOR_TILE_HEIGHT,
-                barkerSectorSolidTiles,
-                barkerSectorSolidCount,
-                activeSprites,
-                activeSpriteCount
-            );
+        } else {
+            enemyAttackSprite(PROJECTILE, &barkerDeputy[1], *player);
         }
         // END deputy patrol logic
+
+        moveSprite(
+            &barkerDeputy[1],
+            barkerSectorBottomLayer,
+            BARKER_SECTOR_MAP_HEIGHT,
+            BARKER_SECTOR_MAP_WIDTH,
+            BARKER_SECTOR_TILE_WIDTH,
+            BARKER_SECTOR_TILE_HEIGHT,
+            barkerSectorSolidTiles,
+            barkerSectorSolidCount,
+            activeSprites,
+            activeSpriteCount
+        );
 
         // START of player attack collision detection with NPC 1
         attackSprite(playerAttack, &barkerDeputy[0], weapons, bullet);
