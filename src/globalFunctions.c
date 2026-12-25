@@ -927,6 +927,15 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
         }
 }
 
+// returns player's speed
+float playerSpeed(Sprite *player){
+    if (IsKeyDown(KEY_LEFT_SHIFT)){
+        return player->sprintSpeed;
+    } else {
+        return player->defaultSpeed;
+    }
+}
+
 void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight){
     float spriteHealthPercentage = (float)player->health / (float)player->healthMax; // divides health by max health to get percentage of health taken
     float spriteHealthBarWidth = spriteHealthPercentage * healthBarWidth; // takes the percentage of health gone to proportionally apply it to the healthbar

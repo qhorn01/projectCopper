@@ -136,8 +136,13 @@ int main()
         .dirY = 0,
         .moveFrameCount = 4,
         .moveFrameCurrent = 1,
-        .speed = 50.0f,
         .animTimerMax = 0.15f,
+
+        .speed = 50.0f,
+        .defaultSpeed = 50.0f,
+        .sprintSpeed = 100.0f,
+        .speedRecharge = 30.0f,
+        .stamina = 30.0f,
 
         .hitboxOffset = { 2.0f, 10.0f },
         .hitboxSize = { 12.0f, 6.0f }
@@ -207,6 +212,7 @@ int main()
         if (!disableAttackHud){
             updateWeapon(weapons, &playerAttack, &bullet, virtualMouse, &player);
         }
+        player.speed = playerSpeed(&player);
 
         // switches through gamestate logic        
         if (!inventoryMenu.isActive) {

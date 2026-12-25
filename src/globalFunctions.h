@@ -89,8 +89,13 @@ typedef struct {
     int dirY; // direction of Sprite's movement in y-axis (-1, 0, 1)
     int moveFrameCount; // number of frames for Sprite's movement animation
     int moveFrameCurrent; // current frame of Sprite's movement animation
-    float speed; // speed of Sprite
     float animTimerMax; // maximum time for animation frame
+
+    float speed; // speed of Sprite
+    float defaultSpeed; // default speed of sprite when not sprinting
+    float sprintSpeed; // speed of Sprite when sprinting
+    float stamina; // how long the Sprite will sprint
+    float speedRecharge;
 
     // Custom collision hitbox relative to sprite top-left
     Vector2 hitboxOffset; // x = 3.0f, y = 10.0f
@@ -193,6 +198,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
 
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
+float playerSpeed(Sprite *player);
 void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight);
 void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite);
 // END weapon/attack related functions
