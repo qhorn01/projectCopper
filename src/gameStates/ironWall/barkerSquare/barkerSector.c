@@ -244,11 +244,18 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
     Sprite *activeSprites[] = { player, &barkerDeputy[0], &barkerDeputy[1] };
     const int activeSpriteCount = sizeof(activeSprites) / sizeof(activeSprites[0]);
     // START npc dialogue logic
+    if (!barkerDeputy[0].isEnemy){
     updateDialogue(&barkerDeputy1Dialogue, &barkerDeputyTextBox[0], &barkerDeputyInputBox[0], player, &barkerDeputy[0]);
+    }
+    if (!barkerDeputy[1].isEnemy){
     updateDialogue(&barkerDeputy2Dialogue, &barkerDeputyTextBox[1], &barkerDeputyInputBox[1], player, &barkerDeputy[1]);
+    }
     
     disableAttackHud = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
                        barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;
+    
+    disableSpeedStamina = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
+                          barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;
     
     pause = barkerDeputyTextBox[0].isActive || barkerDeputyInputBox[0].isActive ||
             barkerDeputyTextBox[1].isActive || barkerDeputyInputBox[1].isActive;

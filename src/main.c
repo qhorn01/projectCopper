@@ -15,7 +15,7 @@
 bool pause = false;
 bool disableAttackHud = false;
 bool disableInventoryHud = false;
-bool disableStatsHud = false;
+bool disableSpeedStamina = false;
 
 // Module Functions Declaration
 
@@ -129,8 +129,8 @@ int main()
         .width = 16.0f,
         .height = 16.0f,
         .spriteIndex = { 0.0f, 0.0f },
-        .health = 25,
-        .healthMax = 50,
+        .health = 15,
+        .healthMax = 20,
 
         .dirX = 0,
         .dirY = 0,
@@ -141,8 +141,9 @@ int main()
         .speed = 50.0f,
         .defaultSpeed = 50.0f,
         .sprintSpeed = 100.0f,
-        .speedRecharge = 30.0f,
-        .stamina = 30.0f,
+        .speedRecharge = 2.0f,
+        .stamina = 10.0f,
+        .maxStamina = 10.0f,
 
         .hitboxOffset = { 2.0f, 10.0f },
         .hitboxSize = { 12.0f, 6.0f }
@@ -206,15 +207,18 @@ int main()
         }
 
         // global game logic
+        if (!disableSpeedStamina){
+            player.speed = playerSpeed(&player); // determines if player is sprinting or not
+        }
         if (!disableInventoryHud){
             updateInventoryMenu(&inventoryMenu, &player, inventoryItems);
         }
         if (!disableAttackHud){
             updateWeapon(weapons, &playerAttack, &bullet, virtualMouse, &player);
         }
-        player.speed = playerSpeed(&player);
+        
 
-        // switches through gamestate logic        
+        // switches through gamestate logic
         if (!inventoryMenu.isActive) {
             switch(currentState){
                 case MENU:
@@ -247,14 +251,12 @@ int main()
             }
 
             // global rendering
+            renderPlayerStats(&player, 0, 0, 50, 5, VERTICAL);
             if (!disableInventoryHud){
                 renderInventoryMenu(&inventoryMenu, inventoryItems, "Inventory", globalFont, virtualMouse, WHITE, WHITE, GetColor(0x1f1f1fff));
             }
             if (!disableAttackHud){
                 renderWeaponDisplay(weapons, &playerAttack, weaponIcons);
-            }
-            if (!disableStatsHud){
-            renderPlayerStats(&player, 0, 0, 50, 5);
             }
 
             // misc debugging

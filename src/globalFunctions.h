@@ -17,6 +17,7 @@ void Clay_Raylib_Render(Clay_RenderCommandArray renderCommands, Font *fonts);
 extern bool pause;
 extern bool disableAttackHud;
 extern bool disableInventoryHud;
+extern bool disableSpeedStamina;
 
 // enums
 typedef enum { // defined in main.c
@@ -32,6 +33,11 @@ typedef enum {
     TOP,
     BOTTOM
 } MenuSection;
+
+typedef enum {
+    HORIZONTAL,
+    VERTICAL
+} Orientation;
 
 typedef enum { // switches through attack types in one function for sprites/npcs
     PROJECTILE, // sprite attacks with a projectile like a gun
@@ -95,7 +101,9 @@ typedef struct {
     float defaultSpeed; // default speed of sprite when not sprinting
     float sprintSpeed; // speed of Sprite when sprinting
     float stamina; // how long the Sprite will sprint
+    float maxStamina; // determines what the stamina bar needs to recharge to
     float speedRecharge;
+    bool isSpeedCharging;
 
     // Custom collision hitbox relative to sprite top-left
     Vector2 hitboxOffset; // x = 3.0f, y = 10.0f
@@ -199,7 +207,7 @@ void renderAttackEllipse(const Sprite *owner, const AttackEllipse *attack, Bulle
 void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet *bullet);
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
 float playerSpeed(Sprite *player);
-void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight);
+void renderPlayerStats(Sprite *player, int x, int y, int barWidth, int barHeight, Orientation orientation);
 void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite);
 // END weapon/attack related functions
 

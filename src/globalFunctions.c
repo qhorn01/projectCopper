@@ -38,6 +38,7 @@ void updateInventoryMenu(InventoryMenu *im, Sprite *player, InventoryItem items[
         pause = !pause; // pauses the game when inventory is showing
         im->isActive = !im->isActive; // Toggle inventory menu visibility. The !im means "not im"
         disableAttackHud = !disableAttackHud;
+        disableSpeedStamina = !disableSpeedStamina;
     }
 
     // determines if you are selecting an item or what to do with an item
@@ -929,21 +930,76 @@ void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int 
 
 // returns player's speed
 float playerSpeed(Sprite *player){
-    if (IsKeyDown(KEY_LEFT_SHIFT)){
+    float dt = GetFrameTime();
+
+    if (player->stamina <= 0){ // if stamina is less than or equal to zero, start recharging stamina
+        player->isSpeedCharging = true;
+    } /* else if (player->stamina >= 30) { // if stamina is
+        player->isSpeedCharging = false;
+    } */
+
+    if (IsKeyDown(KEY_LEFT_SHIFT) && !player->isSpeedCharging){
+        player->stamina -= 5 * dt;
         return player->sprintSpeed;
+    } else if (!IsKeyDown(KEY_LEFT_SHIFT) && !player->isSpeedCharging){
+        
+        if (player->stamina < player->maxStamina) {
+            player->stamina += player->speedRecharge * dt;
+            if (player->stamina > player->maxStamina) {
+                player->stamina = player->maxStamina;
+            }
+
+        }
+        return player->defaultSpeed;
+
+    } else if (player->isSpeedCharging){
+
+        player->stamina += player->speedRecharge * dt;
+
+        if (player->stamina >= player->maxStamina){
+            player->stamina = player->maxStamina;
+            player->isSpeedCharging = false;
+        }
+        return player->defaultSpeed;
+
     } else {
         return player->defaultSpeed;
     }
 }
 
-void renderPlayerStats(Sprite *player, int x, int y, int healthBarWidth, int healthBarHeight){
-    float spriteHealthPercentage = (float)player->health / (float)player->healthMax; // divides health by max health to get percentage of health taken
-    float spriteHealthBarWidth = spriteHealthPercentage * healthBarWidth; // takes the percentage of health gone to proportionally apply it to the healthbar
+void renderPlayerStats(Sprite *player, int x, int y, int barWidth, int barHeight, Orientation orientation){
+    // float spriteHealthPercentage = (float)player->health / (float)player->healthMax; // divides health by max health to get percentage of health taken
+    // float spriteHealthBarWidth = spriteHealthPercentage * healthBarWidth; // takes the percentage of health gone to proportionally apply it to the healthbar
     
     // background for health bar \/
-    DrawRectangle(x, y, healthBarWidth, healthBarHeight, DARKGRAY);
+    DrawRectangle(x, y, barWidth, barHeight, DARKGRAY);
     // health bar itself \/
-    DrawRectangle(x, y, (int)roundf(spriteHealthBarWidth), healthBarHeight, GREEN);
+    DrawRectangle(x, y, (int)roundf(((float)player->health / (float)player->healthMax) * barWidth), barHeight, GREEN);
+
+    switch(orientation){
+        case HORIZONTAL:
+            // background for health bar \/
+            DrawRectangle(x + barWidth, y, barWidth, barHeight, DARKGRAY);
+            // health bar itself \/
+            if (player->isSpeedCharging == false) {
+                DrawRectangle(x + barWidth, y, (int)roundf(((float)player->stamina / (float)player->maxStamina) * barWidth), barHeight, BLUE);
+            } else if (player->isSpeedCharging == true) {
+                DrawRectangle(x + barWidth, y, (int)roundf(((float)player->stamina / (float)player->maxStamina) * barWidth), barHeight, YELLOW);
+            }
+            break;
+        case VERTICAL:
+            // background for health bar \/
+            DrawRectangle(x, y + barHeight, barWidth, barHeight, DARKGRAY);
+            // health bar itself \/
+            if (player->isSpeedCharging == false) {
+                DrawRectangle(x, y + barHeight, (int)roundf(((float)player->stamina / (float)player->maxStamina) * barWidth), barHeight, BLUE);
+            } else if (player->isSpeedCharging == true) {
+                DrawRectangle(x, y + barHeight, (int)roundf(((float)player->stamina / (float)player->maxStamina) * barWidth), barHeight, YELLOW);
+            }
+            break;
+        default:
+            break;
+    }
 }
 
 void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite){
