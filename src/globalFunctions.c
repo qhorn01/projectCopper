@@ -1002,15 +1002,17 @@ void renderPlayerStats(Sprite *player, int x, int y, int barWidth, int barHeight
     }
 }
 
-void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, const Sprite *playerSprite, 
+void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite *playerSprite, 
                        AttackEllipse *attack, Bullet *bullet, float stopDistance, float stopDistanceOffset,
-                       float rechargeSpeed1, float rechargeSpeed2, float rechargeSpeed3){
+                       float rechargeSpeed1, float rechargeSpeed2, float rechargeSpeed3,
+                       int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight,
+                       const int *solidTiles, int solidTileCount){
     if (!enemySprite->isEnemy) return;
     float dt = GetFrameTime();
 
-    if (enemySprite->health > 0){
-        switch (attackType){
-            case PROJECTILE:
+    switch (attackType){
+        case PROJECTILE:
+            if (enemySprite->health > 0) {
                     // Measure the direction and distance between the sprites' centers.
                     float deltaX = (playerSprite->position.x + playerSprite->width / 2.0f) -
                                 (enemySprite->position.x + enemySprite->width / 2.0f);
@@ -1029,7 +1031,7 @@ void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, const Sprite 
                         // Ternary operator: (condition) ? value_if_true : value_if_false;
                     }
 
-                    if (distance <= stopDistance && !attack->isCharging){
+                    if (distance <= stopDistance + stopDistanceOffset && !attack->isCharging){
                         attack->animTimer = 0.0f;
                         attack->isAttacking = true;
                         bullet->position = (Vector2){
@@ -1047,49 +1049,77 @@ void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, const Sprite 
                             attack->isCharging = false;
                         }
                     }
+            } else {
+                attack->isCharging = false;
+            }
 
-                    if (bullet->isActive) {
-                        if (attack->isAttacking) {
-                            Vector2 bulletCenter = {
-                                bullet->position.x + bullet->width / 2.0f,
-                                bullet->position.y + bullet->height / 2.0f
-                            };
-                            Vector2 playerCenter = {
-                                playerSprite->position.x + playerSprite->width / 2.0f,
-                                playerSprite->position.y + playerSprite->height / 2.0f
-                            };
-                            Vector2 direction = Vector2Subtract(playerCenter, bulletCenter);
-                            float directionLength = Vector2Length(direction);
-                            if (directionLength > 0.0f) {
-                                bullet->velocity = Vector2Scale(direction, bullet->speed / directionLength);
-                            } else {
-                                bullet->velocity = (Vector2){ 0.0f, 0.0f };
-                            }
-                            attack->isAttacking = false;
-                        }
+            if (bullet->isActive) {
+                if (attack->isAttacking) {
+                    Vector2 bulletCenter = {
+                        bullet->position.x + bullet->width / 2.0f,
+                        bullet->position.y + bullet->height / 2.0f
+                    };
+                    Vector2 playerCenter = {
+                        playerSprite->position.x + playerSprite->width / 2.0f,
+                        playerSprite->position.y + playerSprite->height / 2.0f
+                    };
+                    Vector2 direction = Vector2Subtract(playerCenter, bulletCenter);
+                    float directionLength = Vector2Length(direction);
 
-                        bullet->position.x += bullet->velocity.x * dt;
-                        bullet->position.y += bullet->velocity.y * dt;
-
-                        Vector2 traveled = Vector2Subtract(bullet->position, bullet->origin);
-                        float maxDistance = Vector2Length(bullet->maxDistance);
-                        if (Vector2Length(traveled) >= maxDistance) {
-                            bullet->isActive = false;
-                        }
+                    if (directionLength > 0.0f) {
+                        bullet->velocity = Vector2Scale(direction, bullet->speed / directionLength);
+                    } else {
+                        bullet->velocity = (Vector2){ 0.0f, 0.0f };
                     }
-                
-                break;
-            case MID_RANGE:
+                    attack->isAttacking = false;
+                }
 
-                break;
-            case CLOSE_RANGE:
+                bullet->position.x += bullet->velocity.x * dt;
+                bullet->position.y += bullet->velocity.y * dt;
 
-                break;
-            default:
-                break;
+                Rectangle bulletHitbox = {
+                    bullet->position.x,
+                    bullet->position.y,
+                    (float)bullet->width,
+                    (float)bullet->height
+                };
+                Rectangle playerHitbox = {
+                    playerSprite->position.x,
+                    playerSprite->position.y,
+                    (float)playerSprite->width,
+                    (float)playerSprite->height
+                };
+                Vector2 traveled = Vector2Subtract(bullet->position, bullet->origin);
+                float maxDistance = Vector2Length(bullet->maxDistance);
+
+                if (Vector2Length(traveled) >= maxDistance || checkTileCollision(bulletHitbox, map, mapHeight, 
+                                                                                 mapWidth, tileWidth, tileHeight, solidTiles, solidTileCount)) {
+                    bullet->isActive = false;
+                } else if (CheckCollisionRecs(bulletHitbox, playerHitbox)) {
+                    bullet->isActive = false;
+                    playerSprite->health -= bullet->damageAmount;
+                    if (playerSprite->health < 0) playerSprite->health = 0;
+                }
+            }
+            break;
+        case MID_RANGE:
+            break;
+        case CLOSE_RANGE:
+            break;
+        default:
+            break;
         }
-    } else if (enemySprite->health <= 0){
-        attack->isCharging = false;
+}
+
+void enemyAttackSpriteRender(Bullet *bullet){
+    if (bullet->isActive){
+        DrawRectangle(
+            (int)roundf(bullet->position.x),
+            (int)roundf(bullet->position.y),
+            bullet->width,
+            bullet->height,
+            BLACK
+        );
     }
 }
 

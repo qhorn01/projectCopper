@@ -46,19 +46,21 @@ Bullet barkerDeputyBullet[2] = {
     {
         .position = {0},
         .velocity = {0},
-        .maxDistance = {50, 50},
+        .maxDistance = {100, 100},
         .speed = 200.0f,
         .width = 1,
         .height = 1,
+        .damageAmount = 1,
         .isActive = false
     },
     {
         .position = {0},
         .velocity = {0},
-        .maxDistance = {50, 50},
+        .maxDistance = {100, 100},
         .speed = 200.0f,
         .width = 1,
         .height = 1,
+        .damageAmount = 1,
         .isActive = false
     },
 };
@@ -347,7 +349,25 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
             if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
             if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
         } else if (barkerDeputy[1].isEnemy){
-            enemyAttackSprite(PROJECTILE, &barkerDeputy[1], player, &barkerDeputyAttack[1], &barkerDeputyBullet[1], 40, 0, 5.0f, 5.0f, 5.0f);
+            enemyAttackSprite(
+                PROJECTILE,                     // attackType
+                &barkerDeputy[1],               // enemySprite
+                player,                         // playerSprite
+                &barkerDeputyAttack[1],         // attack
+                &barkerDeputyBullet[1],         // bullet
+                40,                             // stopDistance
+                40,                             // stopDistanceOffset
+                30.0f,                          // rechargeSpeed1
+                45.0f,                          // rechargeSpeed2
+                60.0f,                          // rechargeSpeed3
+                barkerSectorBottomLayer,        // map
+                BARKER_SECTOR_MAP_HEIGHT,       // mapHeight
+                BARKER_SECTOR_MAP_WIDTH,        // mapWidth
+                BARKER_SECTOR_TILE_WIDTH,       // tileWidth
+                BARKER_SECTOR_TILE_HEIGHT,      // tileHeight
+                barkerSectorSolidTiles,         // solidTiles
+                barkerSectorSolidCount          // solidTileCount
+            );
         }
         // END deputy patrol logic
 
@@ -407,15 +427,10 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
         BARKER_SECTOR_TILE_HEIGHT,
         barkerSectorTileset
     );
-    if (barkerDeputyBullet[1].isActive) {
-        DrawRectangle(
-            (int)roundf(barkerDeputyBullet[1].position.x),
-            (int)roundf(barkerDeputyBullet[1].position.y),
-            barkerDeputyBullet[1].width,
-            barkerDeputyBullet[1].height,
-            BLACK
-        );
-    }
+    // START barker deputies bullets
+    enemyAttackSpriteRender(&barkerDeputyBullet[1]);
+    // END barker deputies bullets
+    
     renderAttackEllipse(player, playerAttack, bullet);
     EndMode2D();
     // START npc dialogue
