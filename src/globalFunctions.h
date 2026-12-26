@@ -208,7 +208,9 @@ void attackSprite(AttackEllipse *attack, Sprite *sprite, Weapon weapon[], Bullet
 void renderSpriteHealth(AttackEllipse *attack, Sprite *sprite, int offsetX, int offsetY, int healthBarWidth, int healthBarHeight);
 float playerSpeed(Sprite *player);
 void renderPlayerStats(Sprite *player, int x, int y, int barWidth, int barHeight, Orientation orientation);
-void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, Sprite playerSprite);
+void enemyAttackSprite(AttackType attackType, Sprite *enemySprite, const Sprite *playerSprite, 
+                       AttackEllipse *attack, Bullet *bullet, float stopDistance, float stopDistanceOffset,
+                       float rechargeSpeed1, float rechargeSpeed2, float rechargeSpeed3);
 // END weapon/attack related functions
 
 void renderTileMap(int *map, int mapHeight, int mapWidth, float tileWidth, float tileHeight, Texture2D tileset);

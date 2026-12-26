@@ -41,6 +41,47 @@ Sprite barkerDeputy[2] = {
         .name = "barkerDeputy2"
     },
 };
+
+Bullet barkerDeputyBullet[2] = {
+    {
+        .position = {0},
+        .velocity = {0},
+        .maxDistance = {50, 50},
+        .speed = 200.0f,
+        .width = 1,
+        .height = 1,
+        .isActive = false
+    },
+    {
+        .position = {0},
+        .velocity = {0},
+        .maxDistance = {50, 50},
+        .speed = 200.0f,
+        .width = 1,
+        .height = 1,
+        .isActive = false
+    },
+};
+
+AttackEllipse barkerDeputyAttack[2] = {
+    {
+    .isCharging = false,
+    .animTimer = 0.0,
+
+    .rechargeAmount = 32,
+    
+    .isAttacking = false,
+    },
+    {
+    .isCharging = false,
+    .animTimer = 0.0,
+
+    .rechargeAmount = 32,
+    
+    .isAttacking = false,
+    }
+};
+
 // barkerDeputy dialogue variables
 DialogueGraph barkerDeputy1Dialogue = { 0 };
 DialogueGraph barkerDeputy2Dialogue = { 0 };
@@ -305,8 +346,8 @@ void barkerSectorUpdate(Sprite *player, AttackEllipse *playerAttack,  Bullet *bu
         if (!barkerDeputy[1].isEnemy) { // only on patrol if not declared an enemy
             if (barkerDeputy[1].position.x <= (200)) barkerDeputy[1].dirX = 1;
             if (barkerDeputy[1].position.x >= (232)) barkerDeputy[1].dirX = -1;
-        } else {
-            enemyAttackSprite(PROJECTILE, &barkerDeputy[1], *player);
+        } else if (barkerDeputy[1].isEnemy){
+            enemyAttackSprite(PROJECTILE, &barkerDeputy[1], player, &barkerDeputyAttack[1], &barkerDeputyBullet[1], 40, 0, 5.0f, 5.0f, 5.0f);
         }
         // END deputy patrol logic
 
@@ -366,6 +407,15 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
         BARKER_SECTOR_TILE_HEIGHT,
         barkerSectorTileset
     );
+    if (barkerDeputyBullet[1].isActive) {
+        DrawRectangle(
+            (int)roundf(barkerDeputyBullet[1].position.x),
+            (int)roundf(barkerDeputyBullet[1].position.y),
+            barkerDeputyBullet[1].width,
+            barkerDeputyBullet[1].height,
+            BLACK
+        );
+    }
     renderAttackEllipse(player, playerAttack, bullet);
     EndMode2D();
     // START npc dialogue
@@ -377,4 +427,7 @@ void barkerSectorRender(Sprite *player, AttackEllipse *playerAttack, Bullet *bul
                    &barkerDeputy[1], font, mouse, GetColor(0xffffffff), GetColor(0x40f7aeff),
                    GetColor(0xffffffff), GetColor(0x1f1f1fff));
     // END npc dialogue
+
+    // misc debugging
+    DrawTextEx(font, TextFormat("D2 Attack charging: %s", barkerDeputyAttack[1].isCharging ? "true" : "false"), (Vector2){ 0, 126 }, 8.0f, 1.0f, WHITE);
 }
